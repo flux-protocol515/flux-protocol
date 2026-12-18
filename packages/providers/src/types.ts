@@ -2,9 +2,12 @@ import type { ChainId, QuoteRequest, RouteQuote, TransactionStatus } from "@flux
 
 // Provider adapter contract. Provider-specific APIs and payloads
 // stay encapsulated inside each adapter.
+export type CapabilityAsset = { chain: ChainId; symbol: string; tokenAddress: string; decimals: number };
+
 export type ProviderCapabilities = {
   providerId: string;
-  routes: { sourceChain: ChainId; destinationChain: ChainId; assets: string[] }[];
+  providerName: string;
+  routes: { source: CapabilityAsset; destination: CapabilityAsset }[];
   supportsRefund: boolean;
 };
 

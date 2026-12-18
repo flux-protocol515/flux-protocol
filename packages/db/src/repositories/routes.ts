@@ -4,6 +4,9 @@ import type { Database } from "../database.types";
 import { unwrap } from "../result";
 
 export type RouteRow = Database["public"]["Tables"]["routes"]["Row"];
+export type RouteInsert = Database["public"]["Tables"]["routes"]["Insert"];
+
+const ROUTE_KEY = "provider_id,source_chain,source_asset,destination_chain,destination_asset";
 
 export type RoutePair = {
   sourceChain: ChainId;
@@ -14,6 +17,9 @@ export type RoutePair = {
 
 export function createRoutesRepository(db: DbClient) {
   return {
+    async listEnabled(): Promise<RouteRow[]> {
+      return unwrap(await db.from("routes").select("*").eq("is_enabled", true));
+    },
     /** Enabled routes for one asset pair, one row per provider that may serve it. */
     async listEnabledForPair(pair: RoutePair): Promise<RouteRow[]> {
       return unwrap(
@@ -26,6 +32,9 @@ export function createRoutesRepository(db: DbClient) {
           .eq("destination_chain", pair.destinationChain)
           .eq("destination_asset", pair.destinationAsset),
       );
+    },
+    async upsert(route: RouteInsert): Promise<RouteRow> {
+      return unwrap(await db.from("routes").upsert(route, { onConflict: ROUTE_KEY }).select("*").single());
     },
   };
 }

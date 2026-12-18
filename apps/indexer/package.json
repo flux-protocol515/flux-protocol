@@ -17,7 +17,8 @@
     "@flux/db": "*",
     "@flux/domain": "*",
     "@flux/providers": "*",
-    "pino": "^10.4.0"
+    "pino": "^10.4.0",
+    "viem": "^2.58.14"
   },
   "devDependencies": {
     "@flux/tsconfig": "*",

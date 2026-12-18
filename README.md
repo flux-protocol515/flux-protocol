@@ -57,7 +57,7 @@ it is confirmed on the destination chain.
 | Transaction history                       | Guaranteed settlement time or price       |
 | Admin configuration and monitoring        |                                           |
 
-Initial asset: USDC, once the route and asset are verified.
+Initial route: USDC on Sui to USDG (Paxos Global Dollar, the native stablecoin of Robinhood Chain).
 
 ## Phases
 

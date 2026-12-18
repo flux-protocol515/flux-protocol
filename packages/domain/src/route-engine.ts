@@ -46,7 +46,8 @@ function speedScore(quote: RouteQuote, fastest: number | undefined): number {
 
 function scoreQuote(quote: RouteQuote, { bestOutput, fastest, options }: Context): number {
   const reliability = options.reliability[quote.providerId] ?? NEUTRAL_RELIABILITY;
-  const impact = 1 - Math.min(quote.priceImpactBps ?? 0, options.maxPriceImpactBps) / options.maxPriceImpactBps;
+  const impact =
+    1 - Math.min(quote.priceImpactBps ?? 0, options.maxPriceImpactBps) / options.maxPriceImpactBps;
   return (
     WEIGHTS.output * ratio(BigInt(quote.expectedOutput), bestOutput) +
     WEIGHTS.speed * speedScore(quote, fastest) +

@@ -25,7 +25,7 @@
     },
     "receive": {
       "amount": "998.42",
-      "asset": "USDC",
+      "asset": "USDG",
       "chain": "Robinhood Chain"
     },
     "details": [
@@ -52,9 +52,7 @@
       "name": "Sui",
       "role": "Send from",
       "description": "Start the transfer from any Sui wallet. You sign once, on this side only.",
-      "assets": [
-        "USDC"
-      ],
+      "assets": ["USDC"],
       "details": [
         {
           "label": "Wallet",
@@ -73,10 +71,8 @@
     {
       "name": "Robinhood Chain",
       "role": "Receive on",
-      "description": "Funds arrive at any EVM address on Robinhood Chain. No signature needed to receive.",
-      "assets": [
-        "USDC"
-      ],
+      "description": "Funds arrive as USDG at any EVM address on Robinhood Chain.",
+      "assets": ["USDG"],
       "details": [
         {
           "label": "Wallet",

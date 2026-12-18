@@ -23,3 +23,11 @@ export function toBaseUnits(value: string, decimals: number): string | null {
   if (fraction.length > decimals) return null;
   return BigInt(whole + fraction.padEnd(decimals, "0")).toString();
 }
+
+/** Formats a base unit amount for display, e.g. ("1500000", 6) -> "1.5". */
+export function fromBaseUnits(value: string, decimals: number): string {
+  const padded = value.padStart(decimals + 1, "0");
+  const whole = padded.slice(0, padded.length - decimals);
+  const fraction = padded.slice(padded.length - decimals).replace(/0+$/, "");
+  return fraction ? `${whole}.${fraction}` : whole;
+}

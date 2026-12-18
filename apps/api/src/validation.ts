@@ -5,7 +5,9 @@ import { AppError } from "./errors";
 // Every request input goes through parseInput with one of these schemas.
 const chainId = z.enum(CHAIN_IDS);
 const assetId = z.string().trim().min(1).max(200);
-const baseUnitAmount = z.string().refine(isPositiveBaseUnitAmount, "Must be a positive integer in base units");
+const baseUnitAmount = z
+  .string()
+  .refine(isPositiveBaseUnitAmount, "Must be a positive integer in base units");
 
 export const quoteRequestSchema = z
   .object({
@@ -34,6 +36,11 @@ export const quoteRequestSchema = z
 export const idParamsSchema = z.object({ id: z.uuid() });
 
 export const createTransactionSchema = z.object({ quoteId: z.uuid() });
+
+// Sui transaction digests are base58-encoded 32-byte hashes.
+export const submitSourceSchema = z.object({
+  sourceTxHash: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, "Must be a Sui transaction digest"),
+});
 
 export const idempotencyHeadersSchema = z.object({
   "idempotency-key": z

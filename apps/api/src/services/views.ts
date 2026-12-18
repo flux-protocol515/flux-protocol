@@ -1,13 +1,18 @@
 import type {
+  AssetView,
   QuoteView,
   RouteLabel,
   RouteQuote,
   TransactionEventView,
   TransactionView,
 } from "@flux/domain";
-import type { TransactionEventRow, TransactionRow } from "@flux/db";
+import type { AssetRow, TransactionEventRow, TransactionRow } from "@flux/db";
 
 // Maps internal rows to API responses. Execution payloads and internal ids never leave the server.
+export function toAssetView({ chain, symbol, token_address, decimals }: AssetRow): AssetView {
+  return { chain, symbol, tokenAddress: token_address, decimals };
+}
+
 export function toQuoteView(id: string, quote: RouteQuote, labels: RouteLabel[] = []): QuoteView {
   return {
     id,

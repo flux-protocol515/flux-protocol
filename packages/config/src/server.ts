@@ -22,11 +22,16 @@ const supabaseSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
 });
 
-// Robinhood Chain RPC and chain id are not verified yet (Phase 0), so they are optional for now.
+const evmAddressField = z.string().regex(/^0x[0-9a-fA-F]{40}$/, "Must be an EVM address");
+
+// Chain access. The cctp-path provider is registered only when the Sui RPC, the parent-chain
+// RPC and the forwarder factory address are all set.
 const chainSchema = z.object({
   SUI_RPC_URL: optionalUrlField,
   RH_RPC_URL: optionalUrlField,
   RH_CHAIN_ID: optionalField(z.coerce.number().int().positive()),
+  PARENT_CHAIN_RPC_URL: optionalUrlField,
+  FORWARDER_FACTORY_ADDRESS: optionalField(evmAddressField),
 });
 
 export const apiEnvSchema = baseSchema.extend({
@@ -42,6 +47,8 @@ export const indexerEnvSchema = baseSchema.extend({
   ...supabaseSchema.shape,
   ...chainSchema.shape,
   INDEXER_POLL_INTERVAL_MS: positiveIntField.default(15_000),
+  // Hot wallet that pays parent-chain gas for receiveMessage and forward. It never holds user funds.
+  KEEPER_PRIVATE_KEY: optionalField(z.string().regex(/^0x[0-9a-fA-F]{64}$/, "Must be a 32-byte hex key")),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

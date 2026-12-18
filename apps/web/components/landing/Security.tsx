@@ -10,7 +10,11 @@ export function Security() {
     <Section id="security">
       <div className={styles.layout}>
         <div className={styles.copy}>
-          <SectionHeading eyebrow={SECURITY.eyebrow} title={SECURITY.title} description={SECURITY.description} />
+          <SectionHeading
+            eyebrow={SECURITY.eyebrow}
+            title={SECURITY.title}
+            description={SECURITY.description}
+          />
           <IconList items={SECURITY.guarantees} icon="check" />
         </div>
         <Panel eyebrow="Our commitment" title={SECURITY.never.title}>

@@ -13,7 +13,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@flux/domain": "*"
+    "@flux/domain": "*",
+    "@mysten/sui": "^3.2.0",
+    "viem": "^2.58.14",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@flux/tsconfig": "*"

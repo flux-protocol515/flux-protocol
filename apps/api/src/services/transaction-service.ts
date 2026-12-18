@@ -43,7 +43,10 @@ async function loadQuote(quotes: QuotesRepository, quoteId: string): Promise<Quo
 }
 
 /** Re-validates the approved quote and asks its provider for the transaction the user will sign. */
-async function prepareSourceTransaction(deps: TransactionServiceDeps, row: QuoteRow): Promise<UnsignedTransactionView> {
+async function prepareSourceTransaction(
+  deps: TransactionServiceDeps,
+  row: QuoteRow,
+): Promise<UnsignedTransactionView> {
   const quote = readStoredQuote(row);
   if (isQuoteExpired(quote, deps.now?.() ?? new Date()))
     throw new AppError(ERROR_CODES.QUOTE_EXPIRED, "Quote has expired. Request a new one.", 410);
@@ -51,12 +54,20 @@ async function prepareSourceTransaction(deps: TransactionServiceDeps, row: Quote
   if (!adapter) throw new AppError(ERROR_CODES.PROVIDER_UNAVAILABLE, "Provider is not available", 503);
   const unsigned = await adapter.buildSourceTransaction(quote, row.sender);
   if (unsigned.chain !== quote.sourceChain)
-    throw new AppError(ERROR_CODES.PAYLOAD_MISMATCH, "Provider returned a transaction for the wrong chain", 409);
+    throw new AppError(
+      ERROR_CODES.PAYLOAD_MISMATCH,
+      "Provider returned a transaction for the wrong chain",
+      409,
+    );
   return unsigned;
 }
 
 /** Moves a fresh transaction to AWAITING_USER_SIGNATURE, recording each step as an event. */
-async function markReadyToSign(transactions: TransactionsRepository, row: TransactionRow, payloadHash: string) {
+async function markReadyToSign(
+  transactions: TransactionsRepository,
+  row: TransactionRow,
+  payloadHash: string,
+) {
   const ready = await transactions.transition({ id: row.id, from: "CREATED", to: "QUOTE_READY" });
   return transactions.transition({
     id: ready.id,
@@ -83,9 +94,15 @@ async function replay(
   quoteId: string,
 ): Promise<CreatedTransaction> {
   if (existing.quote_id !== quoteId)
-    throw new AppError(ERROR_CODES.IDEMPOTENCY_CONFLICT, "Idempotency-Key was already used for another quote", 409);
+    throw new AppError(
+      ERROR_CODES.IDEMPOTENCY_CONFLICT,
+      "Idempotency-Key was already used for another quote",
+      409,
+    );
   const waiting = existing.status === "AWAITING_USER_SIGNATURE";
-  const unsigned = waiting ? await prepareSourceTransaction(deps, await loadQuote(deps.quotes, quoteId)) : null;
+  const unsigned = waiting
+    ? await prepareSourceTransaction(deps, await loadQuote(deps.quotes, quoteId))
+    : null;
   return { transaction: toTransactionView(existing), unsignedTransaction: unsigned };
 }
 
@@ -103,10 +120,32 @@ async function createTransaction(
     return { transaction: toTransactionView(ready), unsignedTransaction: unsigned };
   } catch (error) {
     // A parallel request with the same key won the race: answer like a replay.
-    const winner = isUniqueViolation(error) ? await deps.transactions.findByIdempotencyKey(idempotencyKey) : null;
+    const winner = isUniqueViolation(error)
+      ? await deps.transactions.findByIdempotencyKey(idempotencyKey)
+      : null;
     if (winner) return replay(deps, winner, quoteId);
     throw error;
   }
+}
+
+/** Records the signed source transaction. Repeating the call with the same digest is a no-op. */
+async function submitSource(
+  deps: TransactionServiceDeps,
+  id: string,
+  sourceTxHash: string,
+): Promise<TransactionView> {
+  const row = await deps.transactions.findById(id);
+  if (!row) throw notFound("Transaction");
+  if (row.source_tx_hash === sourceTxHash) return toTransactionView(row);
+  if (row.status !== "AWAITING_USER_SIGNATURE")
+    throw new AppError(ERROR_CODES.INVALID_TRANSITION, "Transaction is not waiting for a signature", 409);
+  const submitted = await deps.transactions.transition({
+    id,
+    from: "AWAITING_USER_SIGNATURE",
+    to: "SOURCE_SUBMITTED",
+    payload: { sourceTxHash },
+  });
+  return toTransactionView(submitted);
 }
 
 async function getTransaction(
@@ -123,6 +162,7 @@ export function createTransactionService(deps: TransactionServiceDeps) {
   return {
     create: (input: CreateTransactionInput) => createTransaction(deps, input),
     get: (id: string) => getTransaction(deps, id),
+    submitSource: (id: string, sourceTxHash: string) => submitSource(deps, id, sourceTxHash),
     async listBySender(sender: string, limit: number): Promise<TransactionView[]> {
       const rows = await deps.transactions.listBySender(sender, limit);
       return rows.map(toTransactionView);

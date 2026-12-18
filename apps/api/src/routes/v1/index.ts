@@ -4,12 +4,14 @@ import { assetsRoutes } from "./assets";
 import { chainsRoutes } from "./chains";
 import { providersRoutes } from "./providers";
 import { quotesRoutes } from "./quotes";
+import { routesRoutes } from "./routes";
 import { transactionsRoutes } from "./transactions";
 
 export async function v1Routes(app: FastifyInstance, deps: AppDeps) {
   await chainsRoutes(app);
   await assetsRoutes(app, deps);
   await providersRoutes(app, deps);
+  await routesRoutes(app, deps);
   await quotesRoutes(app, deps);
   await transactionsRoutes(app, deps);
 }

@@ -2,6 +2,7 @@ export type NavItem = { href: string; label: string };
 export type NavGroup = { title: string; items: readonly NavItem[] };
 
 export const APP_HOME = "/app";
+export const ACTIVITY_HREF = `${APP_HOME}/activity`;
 
 export const LANDING_NAV: readonly NavItem[] = [
   { href: "#how-it-works", label: "How it works" },
@@ -12,7 +13,7 @@ export const LANDING_NAV: readonly NavItem[] = [
 
 export const APP_NAV: readonly NavItem[] = [
   { href: APP_HOME, label: "Transfer" },
-  { href: `${APP_HOME}/activity`, label: "Activity" },
+  { href: ACTIVITY_HREF, label: "Activity" },
 ];
 
 export const FOOTER_NAV: readonly NavGroup[] = [

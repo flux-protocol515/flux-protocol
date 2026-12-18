@@ -1,18 +1,71 @@
+"use client";
+import Link from "next/link";
+import { useWalletConnection } from "@mysten/dapp-kit-react";
+import type { TransactionView } from "@flux/domain";
+import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Notice } from "@/components/ui/Notice";
 import { Panel } from "@/components/ui/Panel";
 import { ACTIVITY } from "@/lib/content/app";
-import { APP_HOME } from "@/lib/content/navigation";
+import { ACTIVITY_HREF, APP_HOME } from "@/lib/content/navigation";
+import { shortAddress } from "@/lib/sui";
+import { TRANSFER_STATUS_VIEW } from "@/lib/transfer-status";
+import { useActivity } from "./useActivity";
+import styles from "./ActivityList.module.css";
 
-/** Transfer history. Shows the empty state until the transactions API is available. */
-export function ActivityList() {
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+function ActivityRow({ transaction }: { transaction: TransactionView }) {
+  const view = TRANSFER_STATUS_VIEW[transaction.status];
   return (
-    <Panel eyebrow="History" title="Your transfers">
+    <li>
+      <Link className={styles.row} href={`${ACTIVITY_HREF}/${transaction.id}`}>
+        <div className={styles.main}>
+          <span className={styles.recipient}>To {shortAddress(transaction.recipient)}</span>
+          <time className={styles.time} dateTime={transaction.createdAt}>
+            {dateFormat.format(new Date(transaction.createdAt))}
+          </time>
+        </div>
+        <Badge tone={view.tone}>{view.label}</Badge>
+      </Link>
+    </li>
+  );
+}
+
+function ActivityBody({ sender }: { sender: string | undefined }) {
+  const activity = useActivity(sender);
+  if (activity.status === "disconnected")
+    return <EmptyState title={ACTIVITY.connectTitle} description={ACTIVITY.connectDescription} />;
+  if (activity.status === "failed") return <Notice tone="danger" title={ACTIVITY.loadError} />;
+  if (activity.status === "loading") return null;
+  if (activity.transactions.length === 0)
+    return (
       <EmptyState
         title={ACTIVITY.emptyTitle}
         description={ACTIVITY.emptyDescription}
-        action={<ButtonLink href={APP_HOME} variant="secondary">{ACTIVITY.emptyAction}</ButtonLink>}
+        action={
+          <ButtonLink href={APP_HOME} variant="secondary">
+            {ACTIVITY.emptyAction}
+          </ButtonLink>
+        }
       />
+    );
+  return (
+    <ul className={styles.list}>
+      {activity.transactions.map((transaction) => (
+        <ActivityRow key={transaction.id} transaction={transaction} />
+      ))}
+    </ul>
+  );
+}
+
+/** Transfer history of the connected Sui wallet with live status. */
+export function ActivityList() {
+  const connection = useWalletConnection();
+  return (
+    <Panel eyebrow="History" title="Your transfers">
+      <ActivityBody sender={connection.account?.address} />
     </Panel>
   );
 }

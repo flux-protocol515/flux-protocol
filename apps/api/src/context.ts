@@ -1,5 +1,5 @@
 import type { ApiEnv } from "@flux/config/server";
-import type { AssetsRepository, ProvidersRepository } from "@flux/db";
+import type { AssetsRepository, ProvidersRepository, RoutesRepository } from "@flux/db";
 import type { QuoteService } from "./services/quote-service";
 import type { TransactionService } from "./services/transaction-service";
 
@@ -8,6 +8,7 @@ export type AppDeps = {
   env: ApiEnv;
   assets: AssetsRepository;
   providers: ProvidersRepository;
+  routes: RoutesRepository;
   quoteService: QuoteService;
   transactionService: TransactionService;
 };

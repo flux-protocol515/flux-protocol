@@ -4,9 +4,9 @@ import type { Step } from "@/components/ui/StepList";
 // Landing page copy. Figures and lists that will come from the API live in /data/landing.json.
 export const HERO = {
   eyebrow: "Cross-chain liquidity for Sui and Robinhood Chain",
-  title: "Move USDC to Robinhood Chain in minutes",
+  title: "Move dollars from Sui to Robinhood Chain in minutes",
   description:
-    "One quote, one signature, live tracking. FLUX finds the best route from Sui and shows every fee before you sign.",
+    "Send USDC on Sui, receive USDG on Robinhood Chain. FLUX finds the best route, shows every fee before you sign and tracks the transfer until it lands.",
   primaryCta: "Launch app",
   secondaryCta: "See how it works",
 };
@@ -23,8 +23,14 @@ export const HOW_IT_WORKS = {
   title: "From Sui to Robinhood Chain in four steps",
   description: "Your wallet signs, FLUX handles the routing. You never hand over your keys.",
   steps: [
-    { title: "Choose", description: "Enter the USDC amount on Sui and the Robinhood Chain address that receives it." },
-    { title: "Compare", description: "See what arrives, every fee, the route and the expected time before you commit." },
+    {
+      title: "Choose",
+      description: "Enter the USDC amount on Sui and the Robinhood Chain address that receives it.",
+    },
+    {
+      title: "Compare",
+      description: "See how much USDG arrives, every fee, the route and the expected time before you commit.",
+    },
     { title: "Sign", description: "Approve a single transaction in your own Sui wallet." },
     { title: "Track", description: "Follow each stage live until the funds are confirmed on arrival." },
   ] satisfies Step[],
@@ -44,7 +50,8 @@ export const PRINCIPLES = {
     {
       icon: "route",
       title: "Best available route",
-      description: "FLUX compares verified routes and picks the one that delivers the most to your recipient.",
+      description:
+        "FLUX compares verified routes and picks the one that delivers the most to your recipient.",
     },
     {
       icon: "clock",
@@ -54,7 +61,8 @@ export const PRINCIPLES = {
     {
       icon: "refresh",
       title: "Clear recovery",
-      description: "If a route fails, the app walks you through the refund step by step. Nothing is left in limbo.",
+      description:
+        "If a route fails, the app walks you through the refund step by step. Nothing is left in limbo.",
     },
   ] satisfies Feature[],
 };
@@ -90,7 +98,8 @@ export const USE_CASES = {
     {
       icon: "wallet",
       title: "Traders",
-      description: "Bring USDC from Sui to Robinhood Chain markets without juggling bridges, tabs and guesswork.",
+      description:
+        "Turn USDC on Sui into USDG for Robinhood Chain markets without juggling bridges, tabs and guesswork.",
     },
     {
       icon: "building",

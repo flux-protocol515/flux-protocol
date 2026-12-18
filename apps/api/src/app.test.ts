@@ -12,6 +12,9 @@ const env = loadApiEnv({
   API_CORS_ORIGINS: "http://localhost:3000",
 });
 
+// The database client retries failed reads with backoff for about 7 seconds before giving up.
+const DATABASE_OUTAGE_TIMEOUT_MS = 15_000;
+
 const buildTestApp = () => buildApp(createDeps(env, createDbClient(env)));
 
 describe("API", () => {
@@ -29,12 +32,16 @@ describe("API", () => {
     expect(response.json().error.code).toBe("NOT_FOUND");
   });
 
-  it("database failures do not leak details", async () => {
-    const app = await buildTestApp();
-    const response = await app.inject({ method: "GET", url: "/api/v1/providers" });
-    expect(response.statusCode).toBe(500);
-    expect(response.body).not.toContain("127.0.0.1");
-  });
+  it(
+    "database failures do not leak details",
+    async () => {
+      const app = await buildTestApp();
+      const response = await app.inject({ method: "GET", url: "/api/v1/providers" });
+      expect(response.statusCode).toBe(500);
+      expect(response.body).not.toContain("127.0.0.1");
+    },
+    DATABASE_OUTAGE_TIMEOUT_MS,
+  );
 
   it("rejects invalid quote requests before touching the database", async () => {
     const app = await buildTestApp();

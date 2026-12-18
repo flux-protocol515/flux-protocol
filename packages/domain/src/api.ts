@@ -43,3 +43,8 @@ export type TransactionView = {
 };
 
 export type UnsignedTransactionView = { chain: string; payload: string; payloadHash: string };
+
+export type AssetView = { chain: string; symbol: string; tokenAddress: string; decimals: number };
+
+/** An asset pair the user can transfer; one entry even when several providers serve it. */
+export type RouteView = { source: AssetView; destination: AssetView };

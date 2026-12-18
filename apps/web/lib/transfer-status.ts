@@ -34,3 +34,15 @@ export const STATUS_GUIDE: readonly { status: TransactionStatus; meaning: string
   { status: "REFUND_PENDING", meaning: "The route failed and your funds are being returned." },
   { status: "MANUAL_REVIEW", meaning: "We are checking this transfer. Keep the support reference." },
 ];
+
+/** What a user should know or do when a transfer stops on this status. */
+export const STATUS_HELP: Partial<Record<TransactionStatus, string>> = {
+  QUOTE_EXPIRED: "The transaction was never signed, so nothing was sent. Start a new transfer.",
+  USER_REJECTED: "You cancelled in your wallet. Nothing was sent.",
+  SOURCE_FAILED: "The Sui transaction did not go through. Your funds stayed in your wallet.",
+  PROVIDER_FAILED: "The bridge could not complete. Your funds will be returned.",
+  DESTINATION_FAILED: "Delivery on Robinhood Chain failed. We are checking it.",
+  REFUND_PENDING: "Your USDC is being returned to the recipient address on Ethereum.",
+  REFUNDED: "Your USDC was returned to the recipient address on Ethereum.",
+  MANUAL_REVIEW: "We are checking this transfer. Share the transfer ID if you contact support.",
+};

@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import styles from "./SummaryList.module.css";
 
-export type SummaryItem = { label: string; value?: string; placeholder?: string };
+export type SummaryItem = { label: string; value?: ReactNode; placeholder?: string };
 
 /** Label/value rows. Missing values show a placeholder instead of an invented number. */
 export function SummaryList({ items }: { items: readonly SummaryItem[] }) {

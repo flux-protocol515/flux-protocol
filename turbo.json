@@ -6,6 +6,28 @@
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**"] },
     "dev": { "cache": false, "persistent": true },
     "start": { "dependsOn": ["build"], "cache": false, "persistent": true },
+    "@flux/api#dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS"]
+    },
+    "@flux/api#start": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS"]
+    },
+    "@flux/indexer#dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS", "KEEPER_PRIVATE_KEY"]
+    },
+    "@flux/indexer#start": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS", "KEEPER_PRIVATE_KEY"]
+    },
     "lint": {},
     "typecheck": {},
     "test": {}

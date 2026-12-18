@@ -15,7 +15,10 @@ export type QuoteServiceDeps = {
 };
 
 /** Adapters allowed to quote this pair: route enabled, provider enabled, adapter registered. */
-async function eligibleAdapters(deps: QuoteServiceDeps, request: QuoteRequest): Promise<CrossChainProvider[]> {
+async function eligibleAdapters(
+  deps: QuoteServiceDeps,
+  request: QuoteRequest,
+): Promise<CrossChainProvider[]> {
   const [routes, providers] = await Promise.all([
     deps.routes.listEnabledForPair(request),
     deps.providers.listEnabled(),

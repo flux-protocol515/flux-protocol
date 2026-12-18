@@ -8,23 +8,24 @@ import {
   createTransactionsRepository,
   type DbClient,
 } from "@flux/db";
-import { createProviderRegistry } from "@flux/providers";
+import { createProviderRegistry, createProvidersFromEnv } from "@flux/providers";
 import type { AppDeps } from "./context";
 import { createQuoteService } from "./services/quote-service";
 import { createTransactionService } from "./services/transaction-service";
 
 /** Wires repositories, provider adapters and services. Used by main and by tests. */
 export function createDeps(env: ApiEnv, db: DbClient): AppDeps {
-  // Real adapters are registered here once they pass Phase 0 verification.
-  const registry = createProviderRegistry([]);
+  const registry = createProviderRegistry(createProvidersFromEnv(env));
   const providers = createProvidersRepository(db);
   const quotes = createQuotesRepository(db);
   const transactions = createTransactionsRepository(db);
+  const routes = createRoutesRepository(db);
   return {
     env,
     assets: createAssetsRepository(db),
     providers,
-    quoteService: createQuoteService({ registry, routes: createRoutesRepository(db), providers, quotes }),
+    routes,
+    quoteService: createQuoteService({ registry, routes, providers, quotes }),
     transactionService: createTransactionService({
       registry,
       quotes,

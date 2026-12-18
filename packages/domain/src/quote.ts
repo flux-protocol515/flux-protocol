@@ -20,6 +20,7 @@ export type RouteQuote = {
   inputAmount: string;
   expectedOutput: string;
   minimumOutput?: string;
+  /** In the destination asset, already deducted from expectedOutput and minimumOutput. */
   estimatedFee?: string;
   estimatedDurationSeconds?: number;
   priceImpactBps?: number;

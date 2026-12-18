@@ -2,6 +2,7 @@ export * from "./address";
 export * from "./amount";
 export * from "./api";
 export * from "./chains";
+export * from "./deployments";
 export * from "./errors";
 export * from "./network";
 export * from "./quote";

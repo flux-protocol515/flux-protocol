@@ -31,7 +31,13 @@ export function Button({
   type = "button",
   ...props
 }: ButtonStyle & ComponentProps<"button">) {
-  return <button type={type} className={buttonClassName({ variant, size, block, notched }, className)} {...props} />;
+  return (
+    <button
+      type={type}
+      className={buttonClassName({ variant, size, block, notched }, className)}
+      {...props}
+    />
+  );
 }
 
 export function ButtonLink({

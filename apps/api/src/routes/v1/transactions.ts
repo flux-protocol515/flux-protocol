@@ -6,6 +6,7 @@ import {
   idParamsSchema,
   listTransactionsQuerySchema,
   parseInput,
+  submitSourceSchema,
 } from "../../validation";
 
 export async function transactionsRoutes(app: FastifyInstance, deps: AppDeps) {
@@ -17,6 +18,13 @@ export async function transactionsRoutes(app: FastifyInstance, deps: AppDeps) {
       idempotencyKey: headers["idempotency-key"],
     });
     return reply.status(201).send({ data });
+  });
+
+  // The web app reports the digest after the user signed and sent the source transaction.
+  app.post("/transactions/:id/source", async (request) => {
+    const { id } = parseInput(idParamsSchema, request.params);
+    const { sourceTxHash } = parseInput(submitSourceSchema, request.body);
+    return { data: await deps.transactionService.submitSource(id, sourceTxHash) };
   });
 
   app.get("/transactions/:id", async (request) => {

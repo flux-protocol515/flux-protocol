@@ -5,3 +5,7 @@ dist
 package-lock.json
 packages/db/src/database.types.ts
 docs
+contracts/lib
+contracts/out
+contracts/cache
+contracts/broadcast

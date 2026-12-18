@@ -14,7 +14,9 @@ async function main() {
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
 
-  await app.listen({ port: env.API_PORT, host: env.API_HOST });
+  // Railway injects PORT dynamically; fall back to API_PORT locally.
+  const port = Number(process.env.PORT) || env.API_PORT;
+  await app.listen({ port, host: env.API_HOST });
 }
 
 main().catch((error: unknown) => {
