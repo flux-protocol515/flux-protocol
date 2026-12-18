@@ -1,0 +1,40 @@
+.list {
+  display: grid;
+}
+.item {
+  border-bottom: 1px dashed var(--color-border);
+}
+.item:last-child {
+  border-bottom: 0;
+}
+.question {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  font-family: var(--font-primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  min-height: 2.75rem;
+  cursor: inherit;
+  list-style: none;
+}
+.question::-webkit-details-marker {
+  display: none;
+}
+.open,
+.close {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+.close,
+.item[open] .open {
+  display: none;
+}
+.item[open] .close {
+  display: block;
+}
+.answer {
+  padding-bottom: var(--space-4);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,15 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+.stack {
+  display: grid;
+  gap: var(--space-5);
+}
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

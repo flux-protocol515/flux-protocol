@@ -1,0 +1,27 @@
+.heading {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 42rem;
+}
+.center {
+  margin-inline: auto;
+  text-align: center;
+}
+.eyebrow {
+  font-family: var(--font-primary);
+  font-size: var(--text-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+.description {
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,14 @@
+/* Padding keeps the content inside the HUD frame, matching the landing sections. */
+.content {
+  width: 100%;
+  max-width: calc(var(--content-width) + 16rem);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 10rem clamp(1.5rem, 7vw, 8rem) var(--space-8);
+}
+@media (max-width: 900px) {
+  .content {
+    padding-top: 6.5rem;
+    padding-bottom: 6rem;
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "@flux/indexer",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsup",
+    "start": "node dist/main.js",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flux/config": "*",
+    "@flux/db": "*",
+    "@flux/domain": "*",
+    "@flux/providers": "*",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@flux/tsconfig": "*",
+    "@types/node": "^22",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16"
+  }
+}

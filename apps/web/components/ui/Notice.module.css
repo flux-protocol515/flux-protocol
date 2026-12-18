@@ -1,0 +1,32 @@
+.notice {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border-left: 2px solid currentColor;
+  background: var(--color-surface);
+}
+.title {
+  font-family: var(--font-primary);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.body {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.neutral {
+  color: var(--color-text-muted);
+}
+.success {
+  color: var(--color-success);
+}
+.warning {
+  color: var(--color-warning);
+}
+.danger {
+  color: var(--color-danger);
+}
+.info {
+  color: var(--color-info);
+}

@@ -1,0 +1,66 @@
+/* Design tokens shared by every page. Components read these instead of hard-coded values. */
+:root {
+  /* Colors: neutral, low-saturation palette. Status colors are muted but keep >= 4.5:1 on --color-bg. */
+  --color-bg: #0a0a09;
+  --color-surface: rgba(232, 232, 227, 0.035);
+  --color-panel: rgba(10, 10, 9, 0.78);
+  --color-surface-strong: rgba(232, 232, 227, 0.07);
+  --color-border: rgba(232, 232, 227, 0.16);
+  --color-border-strong: rgba(232, 232, 227, 0.4);
+  --color-text: #e8e8e3;
+  --color-text-muted: rgba(232, 232, 227, 0.68);
+  --color-text-faint: rgba(232, 232, 227, 0.46);
+  --color-text-inverse: #0e0e0d;
+  --color-accent: #e8e8e3;
+  --color-accent-hover: #c9c9c3;
+  --color-success: #9cbfa7;
+  --color-warning: #cdb27c;
+  --color-danger: #d39a92;
+  --color-info: #a3b5c4;
+
+  /* Legacy aliases used by the immersive layer */
+  --white: var(--color-text);
+  --white-50: rgba(232, 232, 227, 0.5);
+  --white-20: rgba(232, 232, 227, 0.2);
+  --white-10: rgba(232, 232, 227, 0.1);
+  --black: var(--color-text-inverse);
+
+  /* Typography */
+  --font-body: var(--font-sans), system-ui, sans-serif;
+  --font-primary: var(--font-mono), ui-monospace, monospace;
+  --font-display: var(--font-display-face), sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  --text-2xl: clamp(2rem, 1.4rem + 2.4vw, 3.5rem);
+  --tracking-label: 0.08em;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 5rem;
+
+  /* Layout */
+  --content-width: 72rem;
+  --corner: 0.75rem;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-out-quart: cubic-bezier(0.165, 0.84, 0.44, 1);
+  --duration-fast: 0.2s;
+  --duration-slow: 0.6s;
+
+  /* Layers */
+  --z-scene: 0;
+  --z-content: 5;
+  --z-hud: 10;
+  --z-effects: 60;
+  --z-preloader: 90;
+}

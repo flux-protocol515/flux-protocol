@@ -1,0 +1,13 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": ["FLUX_NETWORK", "NEXT_PUBLIC_*"],
+  "globalPassThroughEnv": ["SUPABASE_*", "API_*", "INDEXER_*", "PROVIDER_*", "SUI_*", "RH_*", "LOG_LEVEL"],
+  "tasks": {
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**", ".next/**", "!.next/cache/**"] },
+    "dev": { "cache": false, "persistent": true },
+    "start": { "dependsOn": ["build"], "cache": false, "persistent": true },
+    "lint": {},
+    "typecheck": {},
+    "test": {}
+  }
+}

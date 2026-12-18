@@ -1,0 +1,18 @@
+.section {
+  scroll-margin-top: 6rem;
+  padding: var(--space-8) clamp(1.5rem, 7vw, 8rem);
+}
+.inner {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--content-width);
+  margin: 0 auto;
+}
+@media (max-width: 600px) {
+  .section {
+    padding-block: var(--space-7);
+  }
+  .inner {
+    gap: var(--space-5);
+  }
+}

@@ -1,0 +1,7 @@
+.cta {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-7) var(--space-4);
+  text-align: center;
+}

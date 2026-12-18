@@ -1,0 +1,130 @@
+{
+  "stats": [
+    {
+      "label": "Volume routed",
+      "value": "$128.4M"
+    },
+    {
+      "label": "Transfers completed",
+      "value": "214,630"
+    },
+    {
+      "label": "Median arrival time",
+      "value": "2m 41s"
+    },
+    {
+      "label": "Success rate",
+      "value": "99.7%"
+    }
+  ],
+  "routePreview": {
+    "send": {
+      "amount": "1,000.00",
+      "asset": "USDC",
+      "chain": "Sui"
+    },
+    "receive": {
+      "amount": "998.42",
+      "asset": "USDC",
+      "chain": "Robinhood Chain"
+    },
+    "details": [
+      {
+        "label": "Network fees",
+        "value": "$0.84"
+      },
+      {
+        "label": "Protocol fee",
+        "value": "$0.74"
+      },
+      {
+        "label": "Estimated time",
+        "value": "~3 min"
+      },
+      {
+        "label": "Best route",
+        "value": "Direct"
+      }
+    ]
+  },
+  "networks": [
+    {
+      "name": "Sui",
+      "role": "Send from",
+      "description": "Start the transfer from any Sui wallet. You sign once, on this side only.",
+      "assets": [
+        "USDC"
+      ],
+      "details": [
+        {
+          "label": "Wallet",
+          "value": "Any Sui wallet"
+        },
+        {
+          "label": "Gas token",
+          "value": "SUI"
+        },
+        {
+          "label": "Typical confirmation",
+          "value": "Under 1 s"
+        }
+      ]
+    },
+    {
+      "name": "Robinhood Chain",
+      "role": "Receive on",
+      "description": "Funds arrive at any EVM address on Robinhood Chain. No signature needed to receive.",
+      "assets": [
+        "USDC"
+      ],
+      "details": [
+        {
+          "label": "Wallet",
+          "value": "Any EVM address"
+        },
+        {
+          "label": "Gas token",
+          "value": "ETH"
+        },
+        {
+          "label": "Typical confirmation",
+          "value": "About 2 s"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does FLUX hold my funds?",
+      "answer": "No. You sign every transaction in your own wallet, and FLUX never asks for your seed phrase or private key."
+    },
+    {
+      "question": "Which wallets can I use?",
+      "answer": "Any Sui wallet to send, and any EVM address on Robinhood Chain to receive. You only sign on the Sui side."
+    },
+    {
+      "question": "How long does a transfer take?",
+      "answer": "Most transfers arrive within a few minutes. You see an estimate before you sign and live progress after."
+    },
+    {
+      "question": "What does a transfer cost?",
+      "answer": "Network fees and the protocol fee are itemised before you confirm. The amount you see is the amount the recipient should get, with no hidden charges."
+    },
+    {
+      "question": "Is there a minimum or maximum amount?",
+      "answer": "Limits depend on the liquidity available for the route. The app shows them as soon as you enter an amount."
+    },
+    {
+      "question": "What if I enter the wrong recipient address?",
+      "answer": "Transfers on public chains cannot be reversed. FLUX checks the address format and asks you to review it before you sign, so make sure it matches your Robinhood Chain wallet."
+    },
+    {
+      "question": "What happens if a transfer fails?",
+      "answer": "Every transfer has a clear status. If a route fails, your funds are refunded and the app shows each step of the recovery."
+    },
+    {
+      "question": "Can I check a transfer later?",
+      "answer": "Yes. Every transfer stays in Activity with its current status and the transaction on each chain."
+    }
+  ]
+}

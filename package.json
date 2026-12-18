@@ -1,0 +1,39 @@
+{
+  "name": "flux",
+  "private": true,
+  "license": "UNLICENSED",
+  "packageManager": "npm@10.9.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:testnet": "dotenv -e .env.testnet -- turbo run dev",
+    "dev:mainnet": "dotenv -e .env.mainnet -- turbo run dev",
+    "build:testnet": "dotenv -e .env.testnet -- turbo run build",
+    "build:mainnet": "dotenv -e .env.mainnet -- turbo run build",
+    "start:testnet": "dotenv -e .env.testnet -- turbo run start",
+    "start:mainnet": "dotenv -e .env.mainnet -- turbo run start",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check:secrets": "node scripts/check-bundle-secrets.mjs",
+    "db:types": "supabase gen types typescript --local > packages/db/src/database.types.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "dotenv-cli": "^11.1.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "supabase": "^3.6.0",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

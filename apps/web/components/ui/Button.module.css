@@ -1,0 +1,59 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  font-family: var(--font-primary);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition:
+    background var(--duration-fast),
+    color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.primary {
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+.primary:hover {
+  background: var(--color-accent-hover);
+}
+.button:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
+}
+.notched {
+  clip-path: polygon(0 0, 100% 0, 100% 62%, calc(100% - 0.9rem) 100%, 0 100%);
+}
+.secondary {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+}
+.secondary:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-strong);
+}
+.ghost {
+  color: var(--color-text-muted);
+  padding: 0 var(--space-2);
+}
+.ghost:hover {
+  color: var(--color-text);
+}
+.lg {
+  min-height: 3.25rem;
+  padding: 0 var(--space-6);
+}
+.block {
+  width: 100%;
+}

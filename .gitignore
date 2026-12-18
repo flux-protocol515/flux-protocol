@@ -1,0 +1,19 @@
+node_modules
+dist
+.next
+.turbo
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# Internal documents (brief, roadmap, architecture): never commit them
+docs/
+
+# Env files contain secrets: never commit them
+.env
+.env.*
+!.env.example
+
+# Local Supabase CLI state
+supabase/.branches
+supabase/.temp

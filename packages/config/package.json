@@ -1,0 +1,24 @@
+{
+  "name": "@flux/config",
+  "version": "0.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./public": "./src/public.ts",
+    "./server": "./src/server.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flux/domain": "*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@flux/tsconfig": "*",
+    "@types/node": "^22"
+  }
+}

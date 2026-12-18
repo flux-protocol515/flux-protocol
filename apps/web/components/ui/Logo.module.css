@@ -1,0 +1,8 @@
+.logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  color: var(--color-text);
+  text-transform: uppercase;
+}

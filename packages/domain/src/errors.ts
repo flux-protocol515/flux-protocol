@@ -1,0 +1,20 @@
+// Structured error codes shared by the API and the web app.
+export const ERROR_CODES = {
+  VALIDATION_FAILED: "VALIDATION_FAILED",
+  NOT_FOUND: "NOT_FOUND",
+  RATE_LIMITED: "RATE_LIMITED",
+  UNAUTHORIZED: "UNAUTHORIZED",
+  ROUTE_NOT_SUPPORTED: "ROUTE_NOT_SUPPORTED",
+  QUOTE_EXPIRED: "QUOTE_EXPIRED",
+  INVALID_TRANSITION: "INVALID_TRANSITION",
+  IDEMPOTENCY_CONFLICT: "IDEMPOTENCY_CONFLICT",
+  PAYLOAD_MISMATCH: "PAYLOAD_MISMATCH",
+  PROVIDER_UNAVAILABLE: "PROVIDER_UNAVAILABLE",
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+} as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];
+
+export type ApiErrorBody = {
+  error: { code: ErrorCode; message: string; requestId?: string };
+};

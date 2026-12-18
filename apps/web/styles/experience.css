@@ -1,0 +1,621 @@
+/*
+  Immersive layer used by the landing page: 3D scene, HUD frame, preloader,
+  custom cursor, and screen effects. Sizes scale with the viewport through --u.
+*/
+.xp {
+  --u: calc(100vw / 1920);
+  text-transform: uppercase;
+}
+@media (hover: hover) {
+  .xp,
+  .xp a,
+  .xp button,
+  .xp input {
+    cursor: none;
+  }
+}
+
+.dim {
+  color: var(--white-50);
+}
+.dots {
+  background-image: radial-gradient(rgba(232, 232, 227, 0.16) 0.8px, transparent 0.9px);
+  background-size: 3px 3px;
+}
+.dots-dark {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.55) 0.8px, transparent 0.9px);
+  background-size: 3px 3px;
+}
+
+/* ---------- background layers ---------- */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: var(--color-bg);
+}
+.scene canvas {
+  display: block;
+}
+.scene-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0);
+  transition: background 1.2s var(--ease-out-quart);
+}
+.scene-shade.is-dim {
+  background: rgba(0, 0, 0, 0.55);
+}
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.85) 100%);
+}
+.noise {
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: noise 0.6s steps(4) infinite;
+}
+@keyframes noise {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-3%, 2%);
+  }
+  50% {
+    transform: translate(2%, -3%);
+  }
+  75% {
+    transform: translate(-2%, -1%);
+  }
+  100% {
+    transform: translate(1%, 3%);
+  }
+}
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  opacity: 0.18;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px 3px);
+}
+
+/* ---------- cursor ---------- */
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    width 0.3s var(--ease-out-expo),
+    height 0.3s var(--ease-out-expo),
+    margin 0.3s var(--ease-out-expo);
+}
+.cursor-inner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--white);
+  transition:
+    transform 0.3s var(--ease-out-expo),
+    background 0.3s;
+}
+.cursor.is-hover .cursor-inner {
+  transform: scale(1.7);
+  background: rgba(232, 232, 227, 0.15);
+}
+.cursor.is-down .cursor-inner {
+  transform: scale(0.7);
+}
+@media (hover: none) {
+  .cursor {
+    display: none;
+  }
+}
+
+/* ---------- preloader ---------- */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: #0f0f0f;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition:
+    opacity 1s var(--ease-out-quart),
+    visibility 1s;
+}
+.preloader.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pre-rings {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.pre-rings span {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(232, 232, 227, 0.06);
+}
+.pre-grid {
+  position: absolute;
+  width: 70vmin;
+  height: 70vmin;
+  border-radius: 50%;
+  overflow: hidden;
+  opacity: 0.55;
+  background-image:
+    linear-gradient(rgba(232, 232, 227, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232, 232, 227, 0.06) 1px, transparent 1px);
+  background-size: calc(var(--u) * 62) calc(var(--u) * 62);
+  background-position: center;
+  -webkit-mask: radial-gradient(circle, #000 55%, transparent 72%);
+  mask: radial-gradient(circle, #000 55%, transparent 72%);
+  animation: spin 60s linear infinite;
+}
+.pre-cross {
+  position: absolute;
+  width: calc(var(--u) * 60);
+  height: calc(var(--u) * 60);
+  border: 1px solid rgba(232, 232, 227, 0.08);
+  border-radius: 50%;
+}
+.pre-cross::before,
+.pre-cross::after {
+  content: "";
+  position: absolute;
+  background: rgba(232, 232, 227, 0.08);
+}
+.pre-cross::before {
+  left: 50%;
+  top: -20%;
+  bottom: -20%;
+  width: 1px;
+}
+.pre-cross::after {
+  top: 50%;
+  left: -20%;
+  right: -20%;
+  height: 1px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pre-logo {
+  position: relative;
+  padding: calc(var(--u) * 18) calc(var(--u) * 26);
+  border: 1px solid rgba(232, 232, 227, 0.25);
+  border-radius: calc(var(--u) * 10);
+  background: rgba(14, 14, 13, 0.4);
+}
+.pre-logo-mark {
+  font-size: calc(var(--u) * 72);
+  letter-spacing: 0.18em;
+}
+.pre-data {
+  position: absolute;
+  font-size: calc(var(--u) * 15);
+  line-height: 1;
+  color: var(--white);
+  white-space: pre;
+}
+.pre-bar {
+  letter-spacing: 0.08em;
+}
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease-out-quart) 0.2s;
+}
+.hud.is-in {
+  opacity: 1;
+}
+.hud * {
+  pointer-events: auto;
+}
+.hud svg {
+  overflow: visible;
+}
+
+.hud-logo {
+  position: absolute;
+  left: calc(var(--u) * 21);
+  top: calc(var(--u) * 29);
+  width: calc(var(--u) * 300);
+  height: calc(var(--u) * 90);
+  display: grid;
+  place-items: center;
+}
+.hud-logo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hud-logo-mark {
+  letter-spacing: 0.18em;
+  font-size: calc(var(--u) * 44);
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  top: 5.7dvh;
+  left: 36.9%;
+  display: flex;
+  z-index: 4;
+}
+.menu a {
+  position: relative;
+  min-width: calc(var(--u) * 100);
+  padding: calc(var(--u) * 2) calc(var(--u) * 40) calc(var(--u) * 1) calc(var(--u) * 10);
+  font-size: calc(var(--u) * 20);
+  line-height: calc(var(--u) * 20);
+  letter-spacing: -0.01em;
+  background: var(--white);
+  color: var(--black);
+  overflow: hidden;
+  transition:
+    color 0.3s,
+    background 0.3s;
+}
+.menu a:nth-child(1) {
+  min-width: calc(var(--u) * 110);
+}
+.menu a:nth-child(2) {
+  min-width: calc(var(--u) * 140);
+}
+.menu a .menu-dots {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 55%;
+  pointer-events: none;
+}
+.menu a.is-active {
+  background: transparent;
+  color: var(--white);
+}
+.menu a.is-active .menu-dots {
+  width: 100%;
+}
+.menu a:not(.is-active):hover {
+  background: transparent;
+  color: var(--white);
+}
+.menu a span {
+  position: relative;
+}
+
+.hud-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none !important;
+}
+.hud-frame * {
+  pointer-events: none !important;
+}
+
+.ruler-left {
+  position: absolute;
+  left: calc(var(--u) * 42);
+  top: calc(var(--u) * 168);
+  bottom: calc(var(--u) * 48);
+  width: calc(var(--u) * 14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ruler-left i {
+  flex: 1;
+  background: var(--white);
+  opacity: 0.95;
+  border: 1px solid #000;
+  transition: opacity 0.3s;
+}
+.ruler-left i.off {
+  opacity: 0.12;
+}
+.vlabels {
+  position: absolute;
+  top: calc(var(--u) * 165);
+  bottom: calc(var(--u) * 48);
+  width: calc(var(--u) * 16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  font-size: calc(var(--u) * 13);
+  color: var(--white-50);
+}
+.vlabels span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.04em;
+}
+.vlabels.left {
+  left: calc(var(--u) * 10);
+}
+.vlabels.right {
+  right: calc(var(--u) * 6);
+}
+.vlabels.right span {
+  transform: none;
+}
+.ruler-right {
+  position: absolute;
+  right: calc(var(--u) * 16);
+  top: calc(var(--u) * 165);
+  bottom: calc(var(--u) * 80);
+  width: calc(var(--u) * 12);
+}
+.ruler-right i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: var(--white);
+  transition:
+    top 1.2s var(--ease-out-expo),
+    height 1.2s var(--ease-out-expo);
+}
+
+.hud-foot {
+  position: absolute;
+  bottom: calc(var(--u) * 22);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 36);
+  font-size: calc(var(--u) * 15);
+}
+.hud-foot.left {
+  left: calc(var(--u) * 92);
+}
+.hud-foot.right {
+  right: calc(var(--u) * 92);
+}
+.hud-foot a {
+  position: relative;
+}
+.hud-foot a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: var(--white);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s var(--ease-out-expo);
+}
+.hud-foot a:hover::after {
+  transform: scaleX(1);
+}
+.plus {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  position: relative;
+  display: inline-block;
+}
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  background: var(--white);
+}
+.plus::before {
+  left: 40%;
+  width: 20%;
+  top: 0;
+  bottom: 0;
+}
+.plus::after {
+  top: 40%;
+  height: 20%;
+  left: 0;
+  right: 0;
+}
+
+.transition-wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  display: flex;
+}
+.transition-wipe i {
+  flex: 1;
+  background: #0b0b0b;
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.transition-wipe.is-on i {
+  animation: wipe 0.9s var(--ease-out-expo) both;
+}
+@keyframes wipe {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@media (max-width: 900px) {
+  .xp {
+    --u: calc(100vw / 760);
+  }
+  .menu {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+  }
+  .menu {
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+  }
+  .menu a {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-width: 0 !important;
+    min-height: 44px;
+    padding: 0 6px;
+    font-size: 11px;
+    line-height: 13px;
+    text-align: center;
+  }
+  .hud-logo {
+    width: 160px;
+    height: 52px;
+    left: 10px;
+    top: 12px;
+  }
+  .hud-logo-mark {
+    font-size: 22px;
+  }
+  .ruler-left,
+  .ruler-right,
+  .vlabels,
+  .hud-frame,
+  .hud-foot {
+    display: none;
+  }
+}
+
+.pre-data-left {
+  right: calc(100% + var(--u) * 24);
+  top: 85%;
+}
+.pre-data-bar {
+  left: calc(var(--u) * -70);
+  top: 155%;
+}
+.pre-data-count {
+  left: calc(var(--u) * 60);
+  top: 155%;
+}
+.pre-data-right {
+  left: calc(100% + var(--u) * 16);
+  top: 95%;
+}
+
+/* ---------- landing content layer ---------- */
+.xp-content {
+  position: relative;
+  text-transform: none;
+  z-index: var(--z-content);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out-quart);
+}
+.xp-content.is-in {
+  opacity: 1;
+}
+
+/* ---------- top-right actions ---------- */
+.hud-actions {
+  position: absolute;
+  right: calc(var(--u) * 36);
+  top: calc(var(--u) * 36);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 20);
+}
+.hud-launch {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+  height: calc(var(--u) * 76);
+  padding: 0 calc(var(--u) * 28);
+  border: 0;
+  font: inherit;
+  font-size: calc(var(--u) * 18);
+  letter-spacing: 0.06em;
+  text-transform: inherit;
+  background: var(--white);
+  color: var(--black);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, calc(100% - var(--u) * 22) 100%, 0 100%);
+  transition: background var(--duration-fast);
+}
+.hud-launch:hover {
+  background: var(--color-accent-hover);
+}
+.hud-launch:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .hud-actions {
+    right: 10px;
+    top: 12px;
+    gap: 8px;
+  }
+  .hud-launch {
+    height: 52px;
+    padding: 0 16px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .hud-network {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .hud-logo {
+    width: 120px;
+    height: 44px;
+  }
+  .hud-logo-mark {
+    font-size: 18px;
+  }
+  .hud-launch {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 11px;
+  }
+}

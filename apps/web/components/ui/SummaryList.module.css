@@ -1,0 +1,21 @@
+.list {
+  display: grid;
+  gap: var(--space-3);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+}
+.label {
+  color: var(--color-text-muted);
+}
+.value {
+  font-family: var(--font-primary);
+  text-align: right;
+}
+.pending {
+  color: var(--color-text-faint);
+}
