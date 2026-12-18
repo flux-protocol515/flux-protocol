@@ -56,6 +56,35 @@ export const messageTransmitterV2Abi = [
   },
 ] as const;
 
+const reverseTransferTuple = {
+  type: "tuple",
+  name: "t",
+  components: [
+    { name: "suiRecipient", type: "bytes32" },
+    { name: "refundRecipient", type: "address" },
+    { name: "refundAfter", type: "uint256" },
+    { name: "minOutput", type: "uint256" },
+    { name: "transferId", type: "bytes32" },
+  ],
+} as const;
+
+export const reverseForwarderFactoryAbi = [
+  {
+    type: "function",
+    name: "predict",
+    stateMutability: "view",
+    inputs: [reverseTransferTuple],
+    outputs: [{ name: "", type: "address" }],
+  },
+  {
+    type: "function",
+    name: "deployAndForward",
+    stateMutability: "nonpayable",
+    inputs: [reverseTransferTuple],
+    outputs: [],
+  },
+] as const;
+
 export const forwarderAbi = [
   { type: "function", name: "refund", stateMutability: "nonpayable", inputs: [], outputs: [] },
 ] as const;
@@ -89,6 +118,19 @@ export const quoterV2Abi = [
 
 /** Paxos PATH messenger, the same contract on the parent chain and on Robinhood Chain. */
 export const pathMessengerAbi = [
+  {
+    type: "function",
+    name: "sendTo",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "token", type: "address" },
+      { name: "amount", type: "uint256" },
+      { name: "destinationChainId", type: "uint16" },
+      { name: "destinationAddress", type: "bytes32" },
+      { name: "features", type: "uint64" },
+    ],
+    outputs: [],
+  },
   {
     type: "function",
     name: "burnsPaused",

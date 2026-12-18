@@ -35,6 +35,7 @@ export type PathDeployment = {
 
 /** PATH's own identifiers, the same on testnet and mainnet. */
 export const PATH_IDS = {
+  ethereumChainId: 1,
   robinhoodChainId: 8,
   robinhoodNetwork: "ROBINHOOD",
   usdgAssetDomain: 3,

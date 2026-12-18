@@ -11,6 +11,7 @@ export type ProviderEnv = {
   SUI_RPC_URL?: string;
   PARENT_CHAIN_RPC_URL?: string;
   FORWARDER_FACTORY_ADDRESS?: string;
+  REVERSE_FORWARDER_FACTORY_ADDRESS?: string;
 };
 
 const PARENT_CHAINS = { testnet: sepolia, mainnet } as const;
@@ -21,7 +22,13 @@ export function createParentChainClient(network: Network, rpcUrl: string): Paren
 
 /** Builds every adapter whose configuration is complete. Missing config means "not offered". */
 export function createProvidersFromEnv(env: ProviderEnv): CrossChainProvider[] {
-  const { FLUX_NETWORK: network, SUI_RPC_URL, PARENT_CHAIN_RPC_URL, FORWARDER_FACTORY_ADDRESS } = env;
+  const {
+    FLUX_NETWORK: network,
+    SUI_RPC_URL,
+    PARENT_CHAIN_RPC_URL,
+    FORWARDER_FACTORY_ADDRESS,
+    REVERSE_FORWARDER_FACTORY_ADDRESS,
+  } = env;
   if (!SUI_RPC_URL || !PARENT_CHAIN_RPC_URL || !FORWARDER_FACTORY_ADDRESS) return [];
   return [
     createCctpPathProvider({
@@ -29,6 +36,9 @@ export function createProvidersFromEnv(env: ProviderEnv): CrossChainProvider[] {
       sui: new SuiGrpcClient({ network, baseUrl: SUI_RPC_URL }),
       parentChain: createParentChainClient(network, PARENT_CHAIN_RPC_URL),
       forwarderFactory: getAddress(FORWARDER_FACTORY_ADDRESS),
+      reverseForwarderFactory: REVERSE_FORWARDER_FACTORY_ADDRESS
+        ? getAddress(REVERSE_FORWARDER_FACTORY_ADDRESS)
+        : undefined,
     }),
   ];
 }

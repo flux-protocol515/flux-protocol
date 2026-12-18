@@ -38,3 +38,10 @@
   background: var(--color-bg);
   color: var(--color-text-muted);
 }
+.flip {
+  cursor: pointer;
+}
+.flip:hover {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}

@@ -32,6 +32,7 @@ const chainSchema = z.object({
   RH_CHAIN_ID: optionalField(z.coerce.number().int().positive()),
   PARENT_CHAIN_RPC_URL: optionalUrlField,
   FORWARDER_FACTORY_ADDRESS: optionalField(evmAddressField),
+  REVERSE_FORWARDER_FACTORY_ADDRESS: optionalField(evmAddressField),
 });
 
 export const apiEnvSchema = baseSchema.extend({

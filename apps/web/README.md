@@ -26,6 +26,11 @@ Run it from the repo root: `npm run dev:testnet` (http://localhost:3000).
 
 Public env is read through `lib/public-env.ts`.
 
+## Chain logos
+
+- [Sui Symbol Ocean](https://commons.wikimedia.org/wiki/File:Sui_Symbol_Ocean.png) by Sui Foundation, resized for the transfer UI under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [Robinhood Chain network logo](https://icons.llamao.fi/icons/chains/rsz_robinhood.jpg) via ChainList.
+
 ## Security
 
 The web app holds no secrets and never talks to Supabase directly. All data comes from `apps/api` through

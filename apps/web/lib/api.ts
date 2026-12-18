@@ -6,7 +6,7 @@ import type {
   TransactionView,
   UnsignedTransactionView,
 } from "@flux/domain";
-import { publicEnv } from "./public-env";
+import { getActiveNetworkConfig } from "./network";
 
 // Browser client for the FLUX API. The API is the only backend the browser talks to.
 
@@ -21,7 +21,7 @@ export class ApiRequestError extends Error {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(new URL(`/api/v1${path}`, publicEnv.NEXT_PUBLIC_API_URL), {
+  const response = await fetch(new URL(`/api/v1${path}`, getActiveNetworkConfig().apiUrl), {
     ...init,
     headers: { "content-type": "application/json", ...init.headers },
   });

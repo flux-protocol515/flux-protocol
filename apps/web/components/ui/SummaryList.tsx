@@ -8,7 +8,7 @@ export type SummaryItem = { label: string; value?: ReactNode; placeholder?: stri
 export function SummaryList({ items }: { items: readonly SummaryItem[] }) {
   return (
     <dl className={styles.list}>
-      {items.map(({ label, value, placeholder = "—" }) => (
+      {items.map(({ label, value, placeholder = "Not available" }) => (
         <div key={label} className={styles.row}>
           <dt className={styles.label}>{label}</dt>
           <dd className={cx(styles.value, !value && styles.pending)}>{value ?? placeholder}</dd>

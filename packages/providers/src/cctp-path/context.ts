@@ -10,6 +10,7 @@ export type CctpPathConfig = {
   /** Client for the Robinhood parent chain (Sepolia on testnet, Ethereum on mainnet). */
   parentChain: ParentChainClient;
   forwarderFactory: Address;
+  reverseForwarderFactory?: Address;
   now?: () => Date;
 };
 

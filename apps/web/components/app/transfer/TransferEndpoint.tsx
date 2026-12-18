@@ -12,8 +12,10 @@ export function TransferEndpoint({ label, chainId, asset, children }: TransferEn
       <legend className="visually-hidden">
         {label}: {asset}
       </legend>
-      <div className={styles.endpointHead} aria-hidden>
-        <span className={styles.endpointLabel}>{label}</span>
+      <div className={styles.endpointHead}>
+        <span className={styles.endpointLabel} aria-hidden>
+          {label}
+        </span>
         <ChainBadge chainId={chainId} />
       </div>
       {children}

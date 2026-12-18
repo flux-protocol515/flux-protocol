@@ -1,11 +1,17 @@
 import { createHash } from "node:crypto";
 import { toBase64 } from "@mysten/sui/utils";
 import { CCTP_DOMAINS, type RouteQuote, type TransactionStatus } from "@flux/domain";
-import type { CrossChainProvider, NormalizedTransactionStatus, UnsignedTransaction } from "../types";
+import type {
+  CrossChainProvider,
+  NormalizedTransactionStatus,
+  ProviderCapabilities,
+  UnsignedTransaction,
+} from "../types";
 import { CCTP_PATH_PROVIDER_ID } from "./constants";
 import { createContext, type CctpPathConfig, type CctpPathContext } from "./context";
 import { fetchBurnAttestation, type BurnAttestation } from "./iris";
 import { quoteTransfer } from "./quote";
+import { buildReverseSourceTransaction, isReverseQuoteRequest, quoteReverseTransfer } from "./reverse";
 import { buildBurnTransaction } from "./sui-burn";
 import { parsePayload } from "./terms";
 
@@ -36,40 +42,34 @@ async function buildSource(
 }
 
 async function sourceStatus(ctx: CctpPathContext, digest: string): Promise<NormalizedTransactionStatus> {
+  if (digest.startsWith("0x")) return { status: "SOURCE_CONFIRMED", sourceTxHash: digest, raw: { evm: true } };
   const attestation = await fetchBurnAttestation(ctx.deployment.irisApiUrl, CCTP_DOMAINS.sui, digest);
   return { status: STATUS_BY_ATTESTATION[attestation.state], sourceTxHash: digest, raw: attestation };
 }
 
-/** Sui USDC -> Circle CCTP V2 -> parent-chain forwarder (Uniswap swap) -> Paxos PATH -> USDG. */
+function capabilitiesFor(ctx: CctpPathContext) {
+  const suiUsdc = { chain: "sui" as const, symbol: "USDC", tokenAddress: ctx.deployment.suiUsdcCoinType, decimals: 6 };
+  const rhUsdg = { chain: "robinhood" as const, symbol: "USDG", tokenAddress: ctx.deployment.robinhood.usdg, decimals: 6 };
+  const routes: ProviderCapabilities["routes"] = [{ source: suiUsdc, destination: rhUsdg }];
+  if (ctx.reverseForwarderFactory) routes.push({ source: rhUsdg, destination: suiUsdc });
+  return {
+    providerId: CCTP_PATH_PROVIDER_ID,
+    providerName: "Circle CCTP + Uniswap + Paxos PATH",
+    routes,
+    supportsRefund: true,
+  };
+}
+
+/** Bidirectional: Sui USDC <-> Robinhood Chain USDG via Circle CCTP V2, Uniswap V3, and Paxos PATH. */
 export function createCctpPathProvider(config: CctpPathConfig): CrossChainProvider {
   const ctx = createContext(config);
   return {
     id: CCTP_PATH_PROVIDER_ID,
-    async getCapabilities() {
-      return {
-        providerId: CCTP_PATH_PROVIDER_ID,
-        providerName: "Circle CCTP + Uniswap + Paxos PATH",
-        routes: [
-          {
-            source: {
-              chain: "sui",
-              symbol: "USDC",
-              tokenAddress: ctx.deployment.suiUsdcCoinType,
-              decimals: 6,
-            },
-            destination: {
-              chain: "robinhood",
-              symbol: "USDG",
-              tokenAddress: ctx.deployment.robinhood.usdg,
-              decimals: 6,
-            },
-          },
-        ],
-        supportsRefund: true,
-      };
-    },
-    getQuote: (request) => quoteTransfer(ctx, request),
-    buildSourceTransaction: (quote, sender) => buildSource(ctx, quote, sender),
+    getCapabilities: async () => capabilitiesFor(ctx),
+    getQuote: (request) =>
+      isReverseQuoteRequest(ctx, request) ? quoteReverseTransfer(ctx, request) : quoteTransfer(ctx, request),
+    buildSourceTransaction: async (quote, sender) =>
+      quote.sourceChain === "robinhood" ? buildReverseSourceTransaction(ctx, quote) : buildSource(ctx, quote, sender),
     getTransactionStatus: (digest) => sourceStatus(ctx, digest),
   };
 }

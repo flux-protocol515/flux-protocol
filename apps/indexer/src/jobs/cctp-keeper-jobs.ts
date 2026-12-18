@@ -9,7 +9,7 @@ import type { Logger } from "pino";
 import { isHex, type Hex } from "viem";
 import { findArrival } from "../keeper/arrival";
 import type { Keeper } from "../keeper/keeper";
-import { loadPayload } from "../keeper/payload";
+import { isReverseQuote, loadPayload } from "../keeper/payload";
 import { refundTransfer } from "../keeper/refund";
 import { relayTransfer } from "../keeper/relay";
 import { ARRIVAL_TIMEOUT_MS, hasElapsed } from "../keeper/timeouts";
@@ -29,7 +29,7 @@ const scope = (deps: KeeperJobDeps) => ({
 });
 
 async function forwardOrExpire(deps: KeeperJobDeps, row: TransactionRow, logger: Logger) {
-  if (!row.source_tx_hash) return;
+  if (!row.source_tx_hash || (await isReverseQuote(deps.quotes, row.quote_id))) return;
   const payload = await loadPayload(deps.quotes, row.quote_id);
   if (BigInt(Math.floor(Date.now() / 1000)) >= payload.terms.refundAfter) {
     await deps.transactions.transition({
@@ -88,7 +88,7 @@ async function confirmArrival(deps: KeeperJobDeps, row: TransactionRow) {
 }
 
 async function refund(deps: KeeperJobDeps, row: TransactionRow, logger: Logger) {
-  if (!row.source_tx_hash) return;
+  if (!row.source_tx_hash || (await isReverseQuote(deps.quotes, row.quote_id))) return;
   const refundTxHash = await refundTransfer(
     deps.keeper,
     row.source_tx_hash,

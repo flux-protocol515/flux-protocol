@@ -9,6 +9,12 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_API_URL: urlField,
   NEXT_PUBLIC_SUI_EXPLORER_URL: optionalUrlField,
   NEXT_PUBLIC_RH_EXPLORER_URL: optionalUrlField,
+  NEXT_PUBLIC_TESTNET_API_URL: optionalUrlField,
+  NEXT_PUBLIC_MAINNET_API_URL: optionalUrlField,
+  NEXT_PUBLIC_TESTNET_SUI_EXPLORER_URL: optionalUrlField,
+  NEXT_PUBLIC_MAINNET_SUI_EXPLORER_URL: optionalUrlField,
+  NEXT_PUBLIC_TESTNET_RH_EXPLORER_URL: optionalUrlField,
+  NEXT_PUBLIC_MAINNET_RH_EXPLORER_URL: optionalUrlField,
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

@@ -31,7 +31,15 @@ const browserForbiddenImports = {
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/next-env.d.ts", "**/database.types.ts"],
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.next/**",
+      "**/.open-next/**",
+      "**/.wrangler/**",
+      "**/next-env.d.ts",
+      "**/database.types.ts",
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

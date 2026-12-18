@@ -16,10 +16,12 @@ import styles from "./TransactionDetail.module.css";
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "medium" });
 const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 
-function txLink(hash: string | null, href: (hash: string) => string) {
+function txLink(hash: string | null, href: (hash: string) => string | undefined) {
   if (!hash) return undefined;
+  const url = href(hash);
+  if (!url) return <span className={styles.mono}>{shortAddress(hash)}</span>;
   return (
-    <a className={styles.link} href={href(hash)} target="_blank" rel="noreferrer">
+    <a className={styles.link} href={url} target="_blank" rel="noreferrer">
       {shortAddress(hash)}
     </a>
   );

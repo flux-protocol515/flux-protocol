@@ -1,6 +1,7 @@
 "use client";
 import type { FormEvent } from "react";
 import { useWalletConnection } from "@mysten/dapp-kit-react";
+import { useAccount } from "wagmi";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Field, TextInput } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -8,8 +9,8 @@ import { Notice } from "@/components/ui/Notice";
 import { Panel } from "@/components/ui/Panel";
 import { TRANSFER } from "@/lib/content/app";
 import { ACTIVITY_HREF } from "@/lib/content/navigation";
-import type { RouteView } from "@flux/domain";
-import type { QuoteInput } from "@/lib/api";
+import type { ChainId, RouteView } from "@flux/domain";
+import { cx } from "@/lib/cx";
 import { resolveAction, type TransferAction } from "./transfer-action";
 import { TransferEndpoint } from "./TransferEndpoint";
 import { TransferSummary } from "./TransferSummary";
@@ -39,9 +40,15 @@ function AmountInput({ value, error, onChange, symbol }: InputProps & { symbol: 
   );
 }
 
-function RecipientInput({ value, error, onChange }: InputProps) {
+function RecipientInput({
+  value,
+  error,
+  onChange,
+  destinationChain,
+}: InputProps & { destinationChain: ChainId }) {
+  const hint = destinationChain === "sui" ? TRANSFER.suiRecipientHint : TRANSFER.recipientHint;
   return (
-    <Field id="recipient" label="Recipient address" hint={TRANSFER.recipientHint} error={error}>
+    <Field id="recipient" label="Recipient address" hint={hint} error={error}>
       <TextInput
         id="recipient"
         placeholder="0x…"
@@ -55,12 +62,28 @@ function RecipientInput({ value, error, onChange }: InputProps) {
   );
 }
 
-type EndpointsProps = { form: TransferFormState; sourceSymbol: string; destinationSymbol: string };
+type EndpointsProps = {
+  form: TransferFormState;
+  sourceChain: ChainId;
+  destinationChain: ChainId;
+  sourceSymbol: string;
+  destinationSymbol: string;
+  canReverse: boolean;
+  onFlip: () => void;
+};
 
-function TransferEndpoints({ form, sourceSymbol, destinationSymbol }: EndpointsProps) {
+function TransferEndpoints({
+  form,
+  sourceChain,
+  destinationChain,
+  sourceSymbol,
+  destinationSymbol,
+  canReverse,
+  onFlip,
+}: EndpointsProps) {
   return (
     <>
-      <TransferEndpoint label="From" chainId="sui" asset={sourceSymbol}>
+      <TransferEndpoint label="From" chainId={sourceChain} asset={sourceSymbol}>
         <AmountInput
           value={form.amount}
           error={form.amountError}
@@ -68,11 +91,22 @@ function TransferEndpoints({ form, sourceSymbol, destinationSymbol }: EndpointsP
           symbol={sourceSymbol}
         />
       </TransferEndpoint>
-      <span className={styles.arrow}>
+      <button
+        type="button"
+        aria-label="Switch transfer direction"
+        className={cx(styles.arrow, canReverse && styles.flip)}
+        disabled={!canReverse}
+        onClick={onFlip}
+      >
         <Icon name="arrowDown" size="sm" />
-      </span>
-      <TransferEndpoint label="To" chainId="robinhood" asset={destinationSymbol}>
-        <RecipientInput value={form.recipient} error={form.recipientError} onChange={form.setRecipient} />
+      </button>
+      <TransferEndpoint label="To" chainId={destinationChain} asset={destinationSymbol}>
+        <RecipientInput
+          value={form.recipient}
+          error={form.recipientError}
+          onChange={form.setRecipient}
+          destinationChain={destinationChain}
+        />
       </TransferEndpoint>
     </>
   );
@@ -107,75 +141,89 @@ function ExecutionNotice({
   return null;
 }
 
-function quoteInputFor(
-  route: RouteView | undefined,
-  sender: string | undefined,
-  form: TransferFormState,
-): QuoteInput | null {
-  if (!route || !sender || !form.amountBaseUnits) return null;
-  return { route, amount: form.amountBaseUnits, sender, recipient: form.recipient };
-}
-
 type Execution = ReturnType<typeof useTransferExecution>;
 
-function runAction(action: TransferAction, execution: Execution, input: QuoteInput | null) {
+type RunInput = {
+  action: TransferAction;
+  execution: Execution;
+  route: RouteView | undefined;
+  sender: string | undefined;
+  form: TransferFormState;
+};
+
+function runAction({ action, execution, route, sender, form }: RunInput) {
   const { state } = execution;
   if (action.kind === "reset") execution.reset();
   if (action.kind === "sign" && state.step === "quoted") void execution.sign(state.quote);
-  if (action.kind === "quote" && input) void execution.requestQuote(input);
+  if (action.kind === "quote" && route && sender && form.amountBaseUnits) {
+    void execution.requestQuote({ route, amount: form.amountBaseUnits, sender, recipient: form.recipient });
+  }
 }
 
 const activeQuote = (state: ExecutionState) =>
   state.step === "quoted" || state.step === "signing" ? state.quote : undefined;
 
 function useTransferController() {
-  const route = useTransferRoute();
-  const connection = useWalletConnection();
   const execution = useTransferExecution();
+  const { state: route, direction, canReverse, toggleDirection } = useTransferRoute(execution.reset);
+  const sui = useWalletConnection();
+  const evm = useAccount();
   const ready = route.status === "ready" ? route.route : undefined;
+  const sourceChain: ChainId = direction === "sui-to-rh" ? "sui" : "robinhood";
+  const destinationChain: ChainId = direction === "sui-to-rh" ? "robinhood" : "sui";
+  const connected = direction === "sui-to-rh" ? sui.isConnected : evm.isConnected;
+  const sender = direction === "sui-to-rh" ? sui.account?.address : evm.address;
   const source = ready?.source ?? TRANSFER.sourceAsset;
-  const form = useTransferForm(source.decimals, execution.reset);
+  const form = useTransferForm(source.decimals, destinationChain, execution.reset);
   const quote = activeQuote(execution.state);
   const expiry = useQuoteExpiry(quote?.expiresAt);
   const action = resolveAction({
     route,
-    connected: connection.isConnected,
+    direction,
+    connected,
     form,
     execution: execution.state,
     quoteExpired: expiry.expired,
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    runAction(action, execution, quoteInputFor(ready, connection.account?.address, form));
+    runAction({ action, execution, route: ready, sender, form });
   };
-  return { route, ready, source, form, quote, expiry, action, execution, submit };
+  return {
+    route, ready, sourceChain, destinationChain, source, form, quote, expiry,
+    action, execution, canReverse, toggleDirection, submit,
+  };
 }
 
 export function TransferForm() {
-  const { route, ready, source, form, quote, expiry, action, execution, submit } = useTransferController();
+  const c = useTransferController();
   return (
     <Panel eyebrow="New transfer" title="Choose what to send">
-      <form className={styles.form} onSubmit={submit} noValidate>
+      <form className={styles.form} onSubmit={c.submit} noValidate>
         <TransferEndpoints
-          form={form}
-          sourceSymbol={source.symbol}
-          destinationSymbol={ready?.destination.symbol ?? source.symbol}
+          form={c.form}
+          sourceChain={c.sourceChain}
+          destinationChain={c.destinationChain}
+          sourceSymbol={c.source.symbol}
+          destinationSymbol={c.ready?.destination.symbol ?? c.source.symbol}
+          canReverse={c.canReverse}
+          onFlip={c.toggleDirection}
         />
         <TransferSummary
-          amount={form.amountError ? "" : form.amount}
-          source={source}
-          destination={ready?.destination}
-          quote={quote}
-          remainingSeconds={expiry.remainingSeconds}
-          expired={expiry.expired}
+          amount={c.form.amountError ? "" : c.form.amount}
+          source={c.source}
+          destination={c.ready?.destination}
+          quote={c.quote}
+          remainingSeconds={c.expiry.remainingSeconds}
+          expired={c.expiry.expired}
         />
-        <Button type="submit" size="lg" block disabled={action.kind === "none"}>
-          {action.label}
+        <Button type="submit" size="lg" block disabled={c.action.kind === "none"}>
+          {c.action.label}
         </Button>
         <ExecutionNotice
-          state={execution.state}
-          unavailable={route.status === "unavailable"}
-          quoteExpired={expiry.expired}
+          state={c.execution.state}
+          unavailable={c.route.status === "unavailable"}
+          quoteExpired={c.expiry.expired}
         />
       </form>
     </Panel>

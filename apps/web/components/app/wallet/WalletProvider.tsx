@@ -1,12 +1,12 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { createDAppKit, DAppKitProvider } from "@mysten/dapp-kit-react";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
-import { publicEnv } from "@/lib/public-env";
+import type { Network } from "@flux/domain";
 import { SUI_FULLNODE_URLS } from "@/lib/sui";
+import { useNetwork } from "../NetworkProvider";
 
-function createWalletKit() {
-  const network = publicEnv.NEXT_PUBLIC_FLUX_NETWORK;
+function createWalletKit(network: Network) {
   return createDAppKit({
     networks: [network],
     defaultNetwork: network,
@@ -14,8 +14,13 @@ function createWalletKit() {
   });
 }
 
-/** Sui wallet connection for the app, locked to the network this deployment runs on. */
+/** Sui wallet connection for the app, synced to the active network selection. */
 export function WalletProvider({ children }: { children: ReactNode }) {
-  const [walletKit] = useState(createWalletKit);
-  return <DAppKitProvider dAppKit={walletKit}>{children}</DAppKitProvider>;
+  const { network } = useNetwork();
+  const walletKit = useMemo(() => createWalletKit(network), [network]);
+  return (
+    <DAppKitProvider key={network} dAppKit={walletKit}>
+      {children}
+    </DAppKitProvider>
+  );
 }

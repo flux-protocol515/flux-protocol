@@ -9,7 +9,9 @@ export const TRANSFER = {
   sourceAsset: { symbol: "USDC", decimals: 6 },
   amountHint: "Amount of USDC to send from your Sui wallet.",
   recipientHint: "The Robinhood Chain address that receives the USDG.",
+  suiRecipientHint: "The Sui address that receives the USDC.",
   recipientError: "Enter a valid address: 0x followed by 40 characters.",
+  suiRecipientError: "Enter a valid Sui address: 0x followed by 64 characters.",
   amountError: "Enter an amount greater than 0 with up to 6 decimals.",
   summaryPlaceholder: "After quote",
   unavailable: {
@@ -19,6 +21,7 @@ export const TRANSFER = {
   labels: {
     loading: "Loading route",
     connect: "Connect your Sui wallet",
+    connectEvm: "Connect your EVM wallet",
     amount: "Enter an amount",
     recipient: "Enter a recipient address",
     quote: "Get quote",

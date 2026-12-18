@@ -1,7 +1,7 @@
 import { TRANSFER } from "@/lib/content/app";
 import type { TransferFormState } from "./useTransferForm";
 import type { ExecutionState } from "./useTransferExecution";
-import type { RouteState } from "./useTransferRoute";
+import type { Direction, RouteState } from "./useTransferRoute";
 
 export type TransferAction = { kind: "quote" | "sign" | "reset" | "none"; label: string };
 
@@ -11,12 +11,14 @@ const blocked = (label: string): TransferAction => ({ kind: "none", label });
 /** What still stops the user from requesting a quote, in the order they would fix it. */
 function readinessBlock(
   route: RouteState,
+  direction: Direction,
   connected: boolean,
   form: TransferFormState,
 ): TransferAction | null {
   if (route.status === "loading") return blocked(LABELS.loading);
   if (route.status === "unavailable") return blocked(TRANSFER.unavailable.title);
-  if (!connected) return blocked(LABELS.connect);
+  if (direction === "sui-to-rh" && !connected) return blocked(LABELS.connect);
+  if (direction === "rh-to-sui" && !connected) return blocked(LABELS.connectEvm);
   if (!form.amountBaseUnits) return blocked(LABELS.amount);
   if (!form.recipientValid) return blocked(LABELS.recipient);
   return null;
@@ -33,6 +35,7 @@ const STEP_ACTIONS: Record<ExecutionState["step"], TransferAction> = {
 
 export type ActionContext = {
   route: RouteState;
+  direction: Direction;
   connected: boolean;
   form: TransferFormState;
   execution: ExecutionState;
@@ -42,13 +45,14 @@ export type ActionContext = {
 /** The single primary action of the transfer form and its label. */
 export function resolveAction({
   route,
+  direction,
   connected,
   form,
   execution,
   quoteExpired,
 }: ActionContext): TransferAction {
   if (execution.step === "submitted") return STEP_ACTIONS.submitted;
-  const block = readinessBlock(route, connected, form);
+  const block = readinessBlock(route, direction, connected, form);
   if (block) return block;
   if (execution.step === "quoted" && quoteExpired) return { kind: "quote", label: LABELS.refreshQuote };
   return STEP_ACTIONS[execution.step];
