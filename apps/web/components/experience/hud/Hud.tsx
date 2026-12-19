@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { Icon } from "@/components/ui/Icon";
 import { cx } from "@/lib/cx";
-import type { NavItem } from "@/lib/content/navigation";
+import { X_URL, type NavItem } from "@/lib/content/navigation";
 import { HudFrame } from "./HudFrame";
 import { HudLogo } from "./HudLogo";
 import { HudMenu } from "./HudMenu";
@@ -16,7 +17,12 @@ export function Hud({ visible, nav, homeHref, action }: HudProps) {
       <HudFrame />
       <HudLogo href={homeHref} />
       <HudMenu items={nav} />
-      <div className="hud-actions">{action}</div>
+      <div className="hud-actions">
+        <a href={X_URL} target="_blank" rel="noreferrer" aria-label="FLUX on X" className="hud-social">
+          <Icon name="x" size="sm" />
+        </a>
+        {action}
+      </div>
       <HudSideLabels />
       <HudRulers />
     </div>

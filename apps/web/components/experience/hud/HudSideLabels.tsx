@@ -16,7 +16,7 @@ function clockParts(now: number | null) {
   return { period: pick("dayPeriod"), minute: pick("minute"), second: pick("second") };
 }
 
-/** Vertical labels on both edges: a UTC clock on the left, the route on the right. */
+/** Vertical labels on both edges: a UTC clock on the left, both chains and their bridge on the right. */
 export function HudSideLabels() {
   const { period, minute, second } = clockParts(useNow(1000));
   return (
@@ -26,12 +26,12 @@ export function HudSideLabels() {
         <span>{period}</span>
         <span>{minute}</span>
         <span>{second}</span>
-        <span>Sui to RH</span>
+        <span>Sui / RH</span>
       </div>
       <div className="vlabels right" aria-hidden>
-        <span>SRC</span>
+        <span>CCTP</span>
         <span>Sui</span>
-        <span>DST</span>
+        <span>PATH</span>
         <span>RH-EVM</span>
         <span>FLUX v1.0</span>
       </div>

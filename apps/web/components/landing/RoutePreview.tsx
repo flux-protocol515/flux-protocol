@@ -1,3 +1,4 @@
+import { ChainLogo, chainIdByName } from "@/components/ui/ChainBadge";
 import { Panel } from "@/components/ui/Panel";
 import { Scramble } from "@/components/ui/Scramble";
 import { SummaryList } from "@/components/ui/SummaryList";
@@ -6,11 +7,15 @@ import { LANDING_DATA, type RouteSide } from "@/lib/data";
 import styles from "./RoutePreview.module.css";
 
 function Side({ label, side, delay }: { label: string; side: RouteSide; delay: number }) {
+  const chainId = chainIdByName(side.chain);
   return (
     <div className={styles.side}>
       <div>
         <span className={styles.sideLabel}>{label}</span>
-        <span className={styles.chain}>{side.chain}</span>
+        <span className={styles.chain}>
+          {chainId && <ChainLogo chainId={chainId} size={20} />}
+          {side.chain}
+        </span>
       </div>
       <p className={styles.amount}>
         <Scramble text={side.amount} delay={delay} />

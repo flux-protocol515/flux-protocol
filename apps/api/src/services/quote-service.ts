@@ -62,7 +62,7 @@ async function persistQuote(quotes: QuotesRepository, request: QuoteRequest, quo
     input_amount: quote.inputAmount,
     expected_output: quote.expectedOutput,
     minimum_output: quote.minimumOutput ?? null,
-    fee_data: quote.estimatedFee ? { estimatedFee: quote.estimatedFee } : null,
+    fee_data: quote.estimatedFee ? { estimatedFee: quote.estimatedFee, fees: quote.fees ?? [] } : null,
     route_payload: payload,
     payload_hash: hashPayload(payload),
     expires_at: quote.expiresAt ?? null,

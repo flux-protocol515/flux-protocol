@@ -19,11 +19,14 @@ export type RobinhoodDeployment = {
   usdg: EvmAddress;
 };
 
-/** Uniswap v3 pool used for the USDC to USDG swap on the parent chain. */
+/** Uniswap v3 on the parent chain: the USDC/USDG swap, and the ETH price for the keeper fee. */
 export type UniswapDeployment = {
   quoterV2: EvmAddress;
   /** USDC/USDG pool fee in hundredths of a basis point. */
   poolFee: number;
+  weth: EvmAddress;
+  /** WETH/USDC pool fee in hundredths of a basis point. */
+  wethPoolFee: number;
 };
 
 /** Paxos PATH: burns USDG on the parent chain and mints it on Robinhood Chain. */
@@ -50,7 +53,10 @@ export type CctpEvmDeployment = {
 export type CctpSuiDeployment = {
   tokenMessengerMinterPackage: string;
   tokenMessengerMinterState: string;
+  messageTransmitterPackage: string;
   messageTransmitterState: string;
+  /** Table inside the message transmitter state that lists every message already received. */
+  usedNoncesTable: string;
   stablecoinHandlerPackage: string;
   stablecoinHandlerState: string;
   usdcTreasury: string;
@@ -87,7 +93,12 @@ export const DEPLOYMENTS: Record<Network, NetworkDeployment> = {
       parentChainId: 11155111,
       usdg: "0x7E955252E15c84f5768B83c41a71F9eba181802F",
     },
-    uniswap: { quoterV2: "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3", poolFee: 100 },
+    uniswap: {
+      quoterV2: "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3",
+      poolFee: 100,
+      weth: "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      wethPoolFee: 500,
+    },
     path: {
       messenger: "0x387fFEF45bA169a9B0C6700f13683CFf2ea66570",
       robinhoodMessenger: "0x2834bC0939f3BCdE1D38433EF3A16bFEA127574c",
@@ -100,7 +111,9 @@ export const DEPLOYMENTS: Record<Network, NetworkDeployment> = {
     cctpSui: {
       tokenMessengerMinterPackage: "0x267d3c0cb776eace2840f27e4d33da9c6d952f9749403f1fe6579f4962ed3c64",
       tokenMessengerMinterState: "0x72cb55cd14d01e6361386d6ea93eecda9fa1efc3c202b8dd69c1e4683e4c0ca0",
+      messageTransmitterPackage: "0xe9678cd42a81886e18e21361088071f275105636a4d3751e1d7f255211f73bbe",
       messageTransmitterState: "0xfee3a2b47f9ef2de2405fc63d79194307945f8ea768815cfc46083bc20fbe6ed",
+      usedNoncesTable: "0xd38e335fa1d09bcaffaa3ee72e31c88c19c0a223aa7717e31b51ae8d948ffa86",
       stablecoinHandlerPackage: "0xbe8479044396a45e07de2c7f14789c35b8338406eebc53b2527da56839a91561",
       stablecoinHandlerState: "0xfbd9c0517c4f0e1817445ee2be598806e3c392a465d7e3d773d1055f3f0eed32",
       usdcTreasury: "0x7170137d4a6431bf83351ac025baf462909bffe2877d87716374fb42b9629ebe",
@@ -118,7 +131,12 @@ export const DEPLOYMENTS: Record<Network, NetworkDeployment> = {
       parentChainId: 1,
       usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
     },
-    uniswap: { quoterV2: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", poolFee: 100 },
+    uniswap: {
+      quoterV2: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",
+      poolFee: 100,
+      weth: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      wethPoolFee: 500,
+    },
     path: {
       messenger: "0x40D16A860e295fb4E096Cdb5e99C32721194add4",
       robinhoodMessenger: "0xB1d84E3fE81Ed394677FDa105bF966288287d656",
@@ -131,7 +149,9 @@ export const DEPLOYMENTS: Record<Network, NetworkDeployment> = {
     cctpSui: {
       tokenMessengerMinterPackage: "0xeb14978abfe93a37c5d5bf86a0623b923553a5f0e794daac7724f1e2fdbfb830",
       tokenMessengerMinterState: "0x06fb166941cd7bc095edc019d054a753ec3f1e4c25f28f2ecc4a6cfa0a9b1167",
+      messageTransmitterPackage: "0x16bcfcfc465f96281663a344641c017de84529370e11aa3879d0dce43ad6db87",
       messageTransmitterState: "0x0c067f7d325e5b60e3179712e7783534ba1556cbb3d359d8161497e37689230c",
+      usedNoncesTable: "0xbba37efd54bae90f23dd707f8189970c7c80d9fc36aa15d2d48afa61a14fc338",
       stablecoinHandlerPackage: "0x185ed207c4d64fc594882ab927f9f3c6ff957aad03df8a731ba64378faeeb2bf",
       stablecoinHandlerState: "0xa32de8a6dd0178fb05f662929d55cddb69a25c26bde4b83f89e36d17ead94c41",
       usdcTreasury: "0x57d6725e7a8b49a7b2a612f6bd66ab5f39fc95332ca48be421c3229d514a6de7",

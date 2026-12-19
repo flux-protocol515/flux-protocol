@@ -4,7 +4,6 @@ import { useCallback, useState, type ReactNode } from "react";
 import { useScrolledPast } from "@/hooks/useScrolledPast";
 import { cx } from "@/lib/cx";
 import type { NavItem } from "@/lib/content/navigation";
-import { Cursor } from "./Cursor";
 import { Hud } from "./hud/Hud";
 import { Preloader } from "./Preloader";
 
@@ -37,7 +36,6 @@ export function ExperienceShell({ children, nav, homeHref, action, intro = false
       <div className="scanlines" />
       <div className="noise" />
       {intro && <Preloader done={ready} onDone={onLoaded} />}
-      <Cursor />
     </div>
   );
 }

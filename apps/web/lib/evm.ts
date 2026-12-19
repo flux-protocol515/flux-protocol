@@ -1,4 +1,5 @@
 import { encodeFunctionData, erc20Abi, type Address, type Hex } from "viem";
+import { isUserRejection, UncertainSubmissionError } from "./transfer-errors";
 
 export type EvmTxPayload = {
   chainId: number;
@@ -23,5 +24,10 @@ export async function sendEvmTransfer(signer: EvmSigner, rawPayload: string): Pr
     });
     await signer.sendTransaction({ to: approval.token, data: approveData });
   }
-  return signer.sendTransaction({ to, data });
+  try {
+    return await signer.sendTransaction({ to, data });
+  } catch (error) {
+    if (isUserRejection(error)) throw error;
+    throw new UncertainSubmissionError("robinhood");
+  }
 }

@@ -11,26 +11,42 @@ function parseAmount(amount: string, decimals: number): string | null {
 }
 
 /** Amount and recipient inputs with validation. `onEdit` runs on every change (e.g. to drop a stale quote). */
-export function useTransferForm(decimals: number, destinationChain: ChainId, onEdit: () => void) {
+export function useTransferForm(
+  decimals: number,
+  destinationChain: ChainId,
+  onEdit: () => void,
+  balanceBaseUnits?: bigint | null,
+) {
   const [amount, setAmountValue] = useState("");
-  const [recipient, setRecipientValue] = useState("");
+  const [recipientInput, setRecipientInput] = useState({ chain: destinationChain, value: "" });
 
   const amountBaseUnits = parseAmount(amount, decimals);
+  const insufficientBalance = Boolean(
+    amountBaseUnits && balanceBaseUnits !== null && balanceBaseUnits !== undefined && BigInt(amountBaseUnits) > balanceBaseUnits,
+  );
+  const recipient = recipientInput.chain === destinationChain ? recipientInput.value : "";
   const recipientValid = isAddressForChain(destinationChain, recipient);
   const recipientErrMsg = destinationChain === "sui" ? TRANSFER.suiRecipientError : TRANSFER.recipientError;
   return {
     amount,
     recipient,
     amountBaseUnits,
+    insufficientBalance,
     recipientValid,
-    amountError: amount && !amountBaseUnits ? TRANSFER.amountError : undefined,
+    amountError: amount
+      ? !amountBaseUnits
+        ? TRANSFER.amountError
+        : insufficientBalance
+          ? TRANSFER.insufficientBalance
+          : undefined
+      : undefined,
     recipientError: recipient && !recipientValid ? recipientErrMsg : undefined,
     setAmount(value: string) {
       setAmountValue(value.replace(AMOUNT_INPUT, ""));
       onEdit();
     },
     setRecipient(value: string) {
-      setRecipientValue(value.trim());
+      setRecipientInput({ chain: destinationChain, value: value.trim() });
       onEdit();
     },
   };

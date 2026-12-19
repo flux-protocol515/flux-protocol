@@ -1,9 +1,9 @@
 "use client";
 // Hangar scene behind the landing page: light-disc ceiling, runway, ring platform
-// and a floating figure. Drag to look around.
+// and the floating 3D logo. Drag to look around.
 import { Canvas } from "@react-three/fiber";
 import { Ceiling } from "./Ceiling";
-import { Figure } from "./Figure";
+import { LogoFigure } from "./LogoFigure";
 import { LookControls } from "./LookControls";
 import { Platform } from "./Platform";
 import { Room } from "./Room";
@@ -41,7 +41,7 @@ export default function Scene() {
         <Room />
         <Ceiling />
         <Platform />
-        <Figure />
+        <LogoFigure />
         <LookControls />
       </Canvas>
     </div>

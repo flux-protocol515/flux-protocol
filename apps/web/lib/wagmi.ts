@@ -1,13 +1,9 @@
 import { connectorsForWallets } from "@rainbow-me/rainbowkit";
-import {
-  coinbaseWallet,
-  injectedWallet,
-  metaMaskWallet,
-  rainbowWallet,
-} from "@rainbow-me/rainbowkit/wallets";
+import { injectedWallet, walletConnectWallet } from "@rainbow-me/rainbowkit/wallets";
 import { DEPLOYMENTS, type Network } from "@flux/domain";
 import { defineChain, http } from "viem";
-import { createConfig } from "wagmi";
+import { createConfig, injected } from "wagmi";
+import { publicEnv } from "./public-env";
 
 function buildRobinhoodChain(network: Network) {
   const rh = DEPLOYMENTS[network].robinhood;
@@ -21,10 +17,13 @@ function buildRobinhoodChain(network: Network) {
   });
 }
 
-const connectors = connectorsForWallets(
-  [{ groupName: "Wallets", wallets: [injectedWallet, metaMaskWallet, rainbowWallet, coinbaseWallet] }],
-  { appName: "FLUX Protocol", projectId: "flux-protocol-evm" },
-);
+const projectId = publicEnv.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID;
+const connectors = projectId
+  ? connectorsForWallets([{ groupName: "Wallets", wallets: [injectedWallet, walletConnectWallet] }], {
+      appName: "FLUX Protocol",
+      projectId,
+    })
+  : [injected()];
 
 export function createWagmiConfig(network: Network) {
   const chain = buildRobinhoodChain(network);

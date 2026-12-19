@@ -37,9 +37,14 @@ export const idParamsSchema = z.object({ id: z.uuid() });
 
 export const createTransactionSchema = z.object({ quoteId: z.uuid() });
 
-// Sui transaction digests are base58-encoded 32-byte hashes.
+// Sui transaction digests (base58) or EVM transaction hashes (0x + 64 hex).
 export const submitSourceSchema = z.object({
-  sourceTxHash: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, "Must be a Sui transaction digest"),
+  sourceTxHash: z
+    .string()
+    .regex(
+      /^([1-9A-HJ-NP-Za-km-z]{32,44}|0x[0-9a-fA-F]{64})$/,
+      "Must be a Sui transaction digest or EVM transaction hash",
+    ),
 });
 
 export const idempotencyHeadersSchema = z.object({

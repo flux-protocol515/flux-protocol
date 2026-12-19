@@ -9,6 +9,13 @@ Non-custodial forwarding contracts for the second leg of a FLUX transfer. The sa
   Paxos PATH to that recipient on Robinhood Chain. After the refund time it can return the USDC to the refund
   address instead. It has no owner.
 
+- `ReverseForwarderFactory` and `UsdcForwarder` do the same for Robinhood Chain to Sui: they swap the delivered
+  USDG to USDC and burn it to the Sui recipient through Circle CCTP V2.
+
+Every forwarder first pays a keeper fee that covers the gas. Amount and recipient of the fee are part of the
+address, so neither the keeper nor the caller can change them. The fee must be smaller than the delivered
+amount, the minimum output applies to what is left, and a refund returns everything without a fee.
+
 The caller of `deployAndForward` (normally the FLUX keeper) pays the gas. Paxos delivers on Robinhood Chain and
 takes its flat fee from the delivered USDG, so the recipient needs no gas.
 
@@ -46,7 +53,12 @@ Run from `contracts/`. `SEPOLIA_RPC_URL` is read from `.env.testnet`; the contra
 npx dotenv -e ../.env.testnet -- forge script script/DeployForwarderFactory.s.sol --rpc-url sepolia --account flux-testnet-deployer --broadcast
 ```
 
-Set the printed `ForwarderFactory` address as `FORWARDER_FACTORY_ADDRESS` in `.env.testnet`.
+Set the printed `ForwarderFactory` address as `FORWARDER_FACTORY_ADDRESS` in `.env.testnet`. Deploy
+`script/DeployReverseForwarderFactory.s.sol` the same way and set `REVERSE_FORWARDER_FACTORY_ADDRESS`.
+
+A factory only works with the terms it was built for. After changing them, deploy new factories, then the
+indexer, then the API. The indexer sends transfers quoted before the keeper fee to the older factories, which
+are listed in `packages/providers/src/cctp-path/legacy-factories.ts`.
 
 ## Seed the Sepolia pool (testnet only)
 

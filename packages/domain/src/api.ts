@@ -1,6 +1,6 @@
 import type { TransactionStatus } from "./transaction-status";
 import type { RouteLabel } from "./route-engine";
-import type { RouteStep } from "./quote";
+import type { RouteFee, RouteStep } from "./quote";
 
 // Response shapes of the FLUX API, shared by apps/api and apps/web.
 // Amounts are base unit strings; timestamps are ISO 8601.
@@ -15,6 +15,7 @@ export type QuoteView = {
   expectedOutput: string;
   minimumOutput: string | null;
   estimatedFee: string | null;
+  fees: RouteFee[];
   estimatedDurationSeconds: number | null;
   priceImpactBps: number | null;
   routeSteps: RouteStep[];

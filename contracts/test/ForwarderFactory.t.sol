@@ -22,6 +22,7 @@ interface IQuoter {
 /// Runs against a fork with the real USDC, USDG, Uniswap and PATH contracts.
 abstract contract ForwarderFactoryForkTest is Test {
     uint256 internal constant AMOUNT = 5_000_000;
+    uint256 internal constant KEEPER_FEE = 700_000;
     bytes32 internal constant PATH_SENT = keccak256(
         "CrossChainSendInitiated(uint16,uint64,address,uint16,bytes32,uint32,uint128,uint32,uint64,bytes16,bytes32)"
     );
@@ -44,6 +45,8 @@ abstract contract ForwarderFactoryForkTest is Test {
             refundRecipient: makeAddr("refundRecipient"),
             refundAfter: block.timestamp + 1 days,
             minOutput: quoted,
+            keeperFee: KEEPER_FEE,
+            feeRecipient: makeAddr("feeRecipient"),
             transferId: keccak256("flux-transfer-1")
         });
     }
@@ -73,6 +76,12 @@ abstract contract ForwarderFactoryForkTest is Test {
         changed.minOutput = 0;
         assertTrue(factory.predict(changed) != original);
         changed = transfer;
+        changed.keeperFee = KEEPER_FEE + 1;
+        assertTrue(factory.predict(changed) != original);
+        changed = transfer;
+        changed.feeRecipient = makeAddr("attacker");
+        assertTrue(factory.predict(changed) != original);
+        changed = transfer;
         changed.transferId = keccak256("flux-transfer-2");
         assertTrue(factory.predict(changed) != original);
     }
@@ -86,6 +95,7 @@ abstract contract ForwarderFactoryForkTest is Test {
 
         assertEq(route.usdc.balanceOf(forwarder), 0);
         assertEq(route.usdg.balanceOf(forwarder), 0);
+        assertEq(route.usdc.balanceOf(transfer.feeRecipient), KEEPER_FEE);
         _assertPathSend(vm.getRecordedLogs(), forwarder);
     }
 
@@ -96,6 +106,35 @@ abstract contract ForwarderFactoryForkTest is Test {
         vm.expectRevert("Too little received");
         factory.deployAndForward(transfer);
         assertEq(route.usdc.balanceOf(forwarder), AMOUNT);
+        assertEq(route.usdc.balanceOf(transfer.feeRecipient), 0);
+    }
+
+    function test_forwardRevertsWhenFeeTakesEverything() public {
+        transfer.keeperFee = AMOUNT;
+        address forwarder = factory.predict(transfer);
+        deal(address(route.usdc), forwarder, AMOUNT);
+        vm.expectRevert(UsdgForwarder.FeeExceedsAmount.selector);
+        factory.deployAndForward(transfer);
+        assertEq(route.usdc.balanceOf(forwarder), AMOUNT);
+    }
+
+    function test_callerNeverReceivesTheFee() public {
+        address forwarder = factory.predict(transfer);
+        deal(address(route.usdc), forwarder, AMOUNT);
+        address caller = makeAddr("anyone");
+        vm.prank(caller);
+        factory.deployAndForward(transfer);
+        assertEq(route.usdc.balanceOf(caller), 0);
+        assertEq(route.usdg.balanceOf(caller), 0);
+    }
+
+    function test_forwardWithoutFeeSwapsEverything() public {
+        transfer.keeperFee = 0;
+        address forwarder = factory.predict(transfer);
+        deal(address(route.usdc), forwarder, AMOUNT);
+        factory.deployAndForward(transfer);
+        assertEq(route.usdc.balanceOf(forwarder), 0);
+        assertEq(route.usdc.balanceOf(transfer.feeRecipient), 0);
     }
 
     function test_forwardRevertsWhenEmpty() public {
@@ -116,6 +155,7 @@ abstract contract ForwarderFactoryForkTest is Test {
         forwarder.refund();
         assertEq(route.usdc.balanceOf(transfer.refundRecipient), AMOUNT);
         assertEq(route.usdc.balanceOf(address(forwarder)), 0);
+        assertEq(route.usdc.balanceOf(transfer.feeRecipient), 0);
     }
 
     function test_refundImpossibleAfterForward() public {
@@ -143,7 +183,7 @@ abstract contract ForwarderFactoryForkTest is Test {
 
     function _quote(IQuoter quoter) private returns (uint256 output) {
         (output,,,) = quoter.quoteExactInputSingle(
-            IQuoter.QuoteParams(address(route.usdc), address(route.usdg), AMOUNT, route.poolFee, 0)
+            IQuoter.QuoteParams(address(route.usdc), address(route.usdg), AMOUNT - KEEPER_FEE, route.poolFee, 0)
         );
     }
 

@@ -2,10 +2,9 @@
 import type { ReactNode } from "react";
 import { ExperienceShell } from "@/components/experience/ExperienceShell";
 import { APP_NAV } from "@/lib/content/navigation";
-import { EvmWalletButton } from "./EvmWalletButton";
 import { NetworkProvider, useNetwork } from "./NetworkProvider";
 import { NetworkSwitch } from "./NetworkSwitch";
-import { WalletButton } from "./WalletButton";
+import { UnifiedWalletButton } from "./UnifiedWalletButton";
 import { EvmWalletProvider } from "./wallet/EvmWalletProvider";
 import { WalletProvider } from "./wallet/WalletProvider";
 import styles from "./AppShell.module.css";
@@ -16,8 +15,7 @@ function AppActions() {
       <span className="hud-network">
         <NetworkSwitch />
       </span>
-      <EvmWalletButton />
-      <WalletButton />
+      <UnifiedWalletButton />
     </>
   );
 }

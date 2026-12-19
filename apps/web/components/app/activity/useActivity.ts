@@ -11,16 +11,25 @@ export type ActivityState =
 
 const REFRESH_MS = 15_000;
 
-/** Transfers sent from `sender`, refreshed while the page is open. */
-export function useActivity(sender: string | undefined): ActivityState {
+function mergeTransactions(groups: TransactionView[][]): TransactionView[] {
+  const byId = new Map<string, TransactionView>();
+  for (const list of groups) {
+    for (const tx of list) byId.set(tx.id, tx);
+  }
+  return [...byId.values()].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+}
+
+/** Transfers sent from any connected wallet (`senders`), refreshed while the page is open. */
+export function useActivity(senders: readonly string[]): ActivityState {
+  const key = senders.join(",");
   const [state, setState] = useState<ActivityState>({ status: "loading" });
+
   useEffect(() => {
-    if (!sender) return;
+    if (senders.length === 0) return;
     let active = true;
     const load = () =>
-      api
-        .listTransactions(sender)
-        .then((transactions) => active && setState({ status: "ready", transactions }))
+      Promise.all(senders.map((sender) => api.listTransactions(sender)))
+        .then((groups) => active && setState({ status: "ready", transactions: mergeTransactions(groups) }))
         .catch(() => active && setState({ status: "failed" }));
     void load();
     const timer = setInterval(load, REFRESH_MS);
@@ -28,6 +37,9 @@ export function useActivity(sender: string | undefined): ActivityState {
       active = false;
       clearInterval(timer);
     };
-  }, [sender]);
-  return sender ? state : { status: "disconnected" };
+    // `key` tracks the exact list of connected sender addresses.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return senders.length > 0 ? state : { status: "disconnected" };
 }

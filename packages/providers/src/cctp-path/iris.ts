@@ -12,30 +12,42 @@ const responseSchema = z.object({
   messages: z.array(
     z.object({
       status: z.string(),
-      message: z.string(),
-      attestation: z.string(),
+      message: z.string().nullable().optional(),
+      attestation: z.string().nullable().optional(),
     }),
   ),
 });
 
-function toAttestation(body: unknown): BurnAttestation {
-  const [first] = responseSchema.parse(body).messages;
-  if (!first) return { state: "not_found" };
-  const message = hexBytes.safeParse(first.message);
-  const attestation = hexBytes.safeParse(first.attestation);
-  if (first.status !== "complete" || !message.success || !attestation.success) return { state: "pending" };
-  return { state: "complete", message: message.data as Hex, attestation: attestation.data as Hex };
+type IrisMessage = z.infer<typeof responseSchema>["messages"][number];
+
+function toCompleted({ status, message, attestation }: IrisMessage) {
+  const parsed = z.tuple([hexBytes, hexBytes]).safeParse([message, attestation]);
+  if (status !== "complete" || !parsed.success) return null;
+  return { state: "complete", message: message as Hex, attestation: attestation as Hex } as const;
+}
+
+/** One transaction can hold several burns; `isOurs` picks the right one once messages are readable. */
+export function toAttestation(
+  body: unknown,
+  isOurs: (message: Hex) => boolean = () => true,
+): BurnAttestation {
+  const { messages } = responseSchema.parse(body);
+  const completed = messages.map(toCompleted);
+  const ours = completed.find((burn) => burn && isOurs(burn.message));
+  if (ours) return ours;
+  return { state: completed.includes(null) ? "pending" : "not_found" };
 }
 
 export async function fetchBurnAttestation(
   irisApiUrl: string,
   sourceDomain: number,
   transactionHash: string,
+  isOurs?: (message: Hex) => boolean,
 ): Promise<BurnAttestation> {
   const url = new URL(`/v2/messages/${sourceDomain}`, irisApiUrl);
   url.searchParams.set("transactionHash", transactionHash);
   const response = await fetch(url, { headers: { accept: "application/json" } });
   if (response.status === 404) return { state: "not_found" };
   if (!response.ok) throw new Error(`Attestation service responded with ${response.status}`);
-  return toAttestation(await response.json());
+  return toAttestation(await response.json(), isOurs);
 }

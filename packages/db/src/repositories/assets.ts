@@ -17,6 +17,12 @@ export function createAssetsRepository(db: DbClient) {
         await db.from("assets").upsert(asset, { onConflict: "chain,token_address" }).select("*").single(),
       );
     },
+    async setEnabled(id: string, isEnabled: boolean): Promise<AssetRow | null> {
+      const rows = unwrap(
+        await db.from("assets").update({ is_enabled: isEnabled }).eq("id", id).select("*"),
+      );
+      return rows[0] ?? null;
+    },
   };
 }
 

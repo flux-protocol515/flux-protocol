@@ -23,7 +23,10 @@ struct ReverseTransfer {
     /// Receives USDG on this chain if the transfer is never forwarded.
     address refundRecipient;
     uint256 refundAfter;
-    /// Least USDC the swap may return.
+    /// Least USDC the swap may return after the keeper fee is taken.
     uint256 minOutput;
+    /// Paid to `feeRecipient` before the swap, in the token that arrives here. Covers the gas of forwarding.
+    uint256 keeperFee;
+    address feeRecipient;
     bytes32 transferId;
 }

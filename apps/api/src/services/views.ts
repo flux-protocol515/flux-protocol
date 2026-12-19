@@ -25,6 +25,7 @@ export function toQuoteView(id: string, quote: RouteQuote, labels: RouteLabel[] 
     expectedOutput: quote.expectedOutput,
     minimumOutput: quote.minimumOutput ?? null,
     estimatedFee: quote.estimatedFee ?? null,
+    fees: quote.fees ?? [],
     estimatedDurationSeconds: quote.estimatedDurationSeconds ?? null,
     priceImpactBps: quote.priceImpactBps ?? null,
     routeSteps: quote.routeSteps,

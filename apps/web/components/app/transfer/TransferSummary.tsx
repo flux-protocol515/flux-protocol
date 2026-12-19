@@ -24,11 +24,24 @@ function tokenLabel(
   return `${fromBaseUnits(raw, destination.decimals)} ${destination.symbol}`;
 }
 
-/** Provider fees are taken from what arrives, so they are shown in the destination asset. */
-function feeLabel(quote: QuoteView, destination: TransferSummaryProps["destination"]): string | undefined {
-  if (quote.estimatedFee === null || !destination) return undefined;
-  if (BigInt(quote.estimatedFee) === 0n) return TRANSFER.freeFee;
-  return `${fromBaseUnits(quote.estimatedFee, destination.decimals)} ${destination.symbol}`;
+/** Fees are taken from what arrives, so they are shown in the destination asset. */
+function feeLabel(amount: string, destination: TransferSummaryProps["destination"]): string | undefined {
+  return BigInt(amount) === 0n ? TRANSFER.freeFee : tokenLabel(amount, destination);
+}
+
+/** One row per fee, so the gas paid for the user is not mixed with what the bridge takes. */
+function feeItems(quote: QuoteView | undefined, destination: TransferSummaryProps["destination"]) {
+  const placeholder = TRANSFER.summaryPlaceholder;
+  if (quote?.fees?.length)
+    return quote.fees.map(({ type, amount }) => ({
+      label: TRANSFER.fees[type],
+      value: feeLabel(amount, destination),
+      placeholder,
+    }));
+  const total = quote?.estimatedFee;
+  return [
+    { label: TRANSFER.fees.total, value: total ? feeLabel(total, destination) : undefined, placeholder },
+  ];
 }
 
 function expiryLabel(remainingSeconds: number | undefined, expired: boolean | undefined): string | undefined {
@@ -55,13 +68,17 @@ export function TransferSummary({
     <SummaryList
       items={[
         { label: "You send", value: amount ? `${amount} ${source.symbol}` : undefined },
-        { label: "You receive (estimated)", value: tokenLabel(quote?.expectedOutput, destination), placeholder },
+        {
+          label: "You receive (estimated)",
+          value: tokenLabel(quote?.expectedOutput, destination),
+          placeholder,
+        },
         {
           label: "Minimum received (guaranteed)",
           value: tokenLabel(quote?.minimumOutput, destination),
           placeholder,
         },
-        { label: "Fees", value: quote && feeLabel(quote, destination), placeholder },
+        ...feeItems(quote, destination),
         { label: "Estimated time", value: minutes ? `About ${minutes} min` : undefined, placeholder },
         { label: "Quote expires", value: quote && expiryLabel(remainingSeconds, expired), placeholder },
         { label: "Route", value: quote && routeLabel(quote), placeholder },

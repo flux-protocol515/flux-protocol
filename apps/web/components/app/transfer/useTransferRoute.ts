@@ -2,13 +2,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { RouteView } from "@flux/domain";
 import { api } from "@/lib/api";
+import { useNetwork } from "../NetworkProvider";
 
 export type Direction = "sui-to-rh" | "rh-to-sui";
 
 export type RouteState =
-  | { status: "loading" }
-  | { status: "ready"; route: RouteView }
-  | { status: "unavailable" };
+  { status: "loading" } | { status: "ready"; route: RouteView } | { status: "unavailable" };
 
 const matchRoute = (routes: RouteView[], direction: Direction) =>
   routes.find((r) =>
@@ -17,10 +16,11 @@ const matchRoute = (routes: RouteView[], direction: Direction) =>
       : r.source.chain === "robinhood" && r.destination.chain === "sui",
   );
 
-/** Loads available routes and lets the user flip between Sui -> RH and RH -> Sui when both exist. */
-export function useTransferRoute(onFlip?: () => void) {
+/** Loads available routes and follows the source chain selected in the app. */
+export function useTransferRoute() {
   const [routes, setRoutes] = useState<RouteView[] | null>(null);
-  const [direction, setDirection] = useState<Direction>("sui-to-rh");
+  const { sourceChain, setSourceChain } = useNetwork();
+  const direction: Direction = sourceChain === "sui" ? "sui-to-rh" : "rh-to-sui";
 
   useEffect(() => {
     let active = true;
@@ -33,16 +33,20 @@ export function useTransferRoute(onFlip?: () => void) {
     };
   }, []);
 
-  const canReverse = Boolean(routes && matchRoute(routes, "rh-to-sui") && matchRoute(routes, "sui-to-rh"));
+  const reverseDirection = direction === "sui-to-rh" ? "rh-to-sui" : "sui-to-rh";
+  const canReverse = Boolean(routes && matchRoute(routes, reverseDirection));
   const toggleDirection = useCallback(() => {
     if (!canReverse) return;
-    setDirection((prev) => (prev === "sui-to-rh" ? "rh-to-sui" : "sui-to-rh"));
-    onFlip?.();
-  }, [canReverse, onFlip]);
+    setSourceChain(sourceChain === "sui" ? "robinhood" : "sui");
+  }, [canReverse, setSourceChain, sourceChain]);
 
   const activeRoute = routes ? matchRoute(routes, direction) : undefined;
   const state: RouteState =
-    routes === null ? { status: "loading" } : activeRoute ? { status: "ready", route: activeRoute } : { status: "unavailable" };
+    routes === null
+      ? { status: "loading" }
+      : activeRoute
+        ? { status: "ready", route: activeRoute }
+        : { status: "unavailable" };
 
-  return { state, direction, canReverse, toggleDirection };
+  return { state, activeRoute, direction, canReverse, toggleDirection };
 }

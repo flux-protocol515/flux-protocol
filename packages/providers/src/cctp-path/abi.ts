@@ -1,40 +1,79 @@
+import type { AbiParameter } from "viem";
+
 // Minimal ABIs for the contracts this provider and its keeper call.
 
-const transferTuple = {
+const feeComponents = [
+  { name: "keeperFee", type: "uint256" },
+  { name: "feeRecipient", type: "address" },
+] as const;
+
+/** The factory functions, which differ between versions only in the terms they take. */
+function factoryAbi<const Terms extends AbiParameter>(terms: Terms) {
+  return [
+    {
+      type: "function",
+      name: "predict",
+      stateMutability: "view",
+      inputs: [terms],
+      outputs: [{ name: "", type: "address" }],
+    },
+    {
+      type: "function",
+      name: "deploy",
+      stateMutability: "nonpayable",
+      inputs: [terms],
+      outputs: [{ name: "forwarder", type: "address" }],
+    },
+    {
+      type: "function",
+      name: "deployAndForward",
+      stateMutability: "nonpayable",
+      inputs: [terms],
+      outputs: [],
+    },
+  ] as const;
+}
+
+const transferComponents = [
+  { name: "recipient", type: "address" },
+  { name: "refundRecipient", type: "address" },
+  { name: "refundAfter", type: "uint256" },
+  { name: "minOutput", type: "uint256" },
+] as const;
+
+const reverseTransferComponents = [
+  { name: "suiRecipient", type: "bytes32" },
+  { name: "refundRecipient", type: "address" },
+  { name: "refundAfter", type: "uint256" },
+  { name: "minOutput", type: "uint256" },
+] as const;
+
+const transferId = { name: "transferId", type: "bytes32" } as const;
+
+export const forwarderFactoryAbi = factoryAbi({
   type: "tuple",
   name: "t",
-  components: [
-    { name: "recipient", type: "address" },
-    { name: "refundRecipient", type: "address" },
-    { name: "refundAfter", type: "uint256" },
-    { name: "minOutput", type: "uint256" },
-    { name: "transferId", type: "bytes32" },
-  ],
-} as const;
+  components: [...transferComponents, ...feeComponents, transferId],
+});
 
-export const forwarderFactoryAbi = [
-  {
-    type: "function",
-    name: "predict",
-    stateMutability: "view",
-    inputs: [transferTuple],
-    outputs: [{ name: "", type: "address" }],
-  },
-  {
-    type: "function",
-    name: "deploy",
-    stateMutability: "nonpayable",
-    inputs: [transferTuple],
-    outputs: [{ name: "forwarder", type: "address" }],
-  },
-  {
-    type: "function",
-    name: "deployAndForward",
-    stateMutability: "nonpayable",
-    inputs: [transferTuple],
-    outputs: [],
-  },
-] as const;
+/** Factories from before the keeper fee. */
+export const legacyForwarderFactoryAbi = factoryAbi({
+  type: "tuple",
+  name: "t",
+  components: [...transferComponents, transferId],
+});
+
+export const reverseForwarderFactoryAbi = factoryAbi({
+  type: "tuple",
+  name: "t",
+  components: [...reverseTransferComponents, ...feeComponents, transferId],
+});
+
+export const legacyReverseForwarderFactoryAbi = factoryAbi({
+  type: "tuple",
+  name: "t",
+  components: [...reverseTransferComponents, transferId],
+});
 
 export const messageTransmitterV2Abi = [
   {
@@ -56,37 +95,29 @@ export const messageTransmitterV2Abi = [
   },
 ] as const;
 
-const reverseTransferTuple = {
-  type: "tuple",
-  name: "t",
-  components: [
-    { name: "suiRecipient", type: "bytes32" },
-    { name: "refundRecipient", type: "address" },
-    { name: "refundAfter", type: "uint256" },
-    { name: "minOutput", type: "uint256" },
-    { name: "transferId", type: "bytes32" },
-  ],
-} as const;
-
-export const reverseForwarderFactoryAbi = [
-  {
-    type: "function",
-    name: "predict",
-    stateMutability: "view",
-    inputs: [reverseTransferTuple],
-    outputs: [{ name: "", type: "address" }],
-  },
-  {
-    type: "function",
-    name: "deployAndForward",
-    stateMutability: "nonpayable",
-    inputs: [reverseTransferTuple],
-    outputs: [],
-  },
-] as const;
-
 export const forwarderAbi = [
   { type: "function", name: "refund", stateMutability: "nonpayable", inputs: [], outputs: [] },
+] as const;
+
+/** How a reverse forwarder ends: its USDG left either as a burn to Sui or as a refund. */
+export const reverseForwarderEventsAbi = [
+  {
+    type: "event",
+    name: "Forwarded",
+    inputs: [
+      { name: "usdgIn", type: "uint256", indexed: false },
+      { name: "usdcOut", type: "uint256", indexed: false },
+      { name: "suiRecipient", type: "bytes32", indexed: true },
+    ],
+  },
+  {
+    type: "event",
+    name: "Refunded",
+    inputs: [
+      { name: "amount", type: "uint256", indexed: false },
+      { name: "refundRecipient", type: "address", indexed: true },
+    ],
+  },
 ] as const;
 
 export const quoterV2Abi = [
@@ -130,6 +161,26 @@ export const pathMessengerAbi = [
       { name: "features", type: "uint64" },
     ],
     outputs: [],
+  },
+  {
+    type: "function",
+    name: "completeSend",
+    stateMutability: "nonpayable",
+    inputs: [
+      { name: "borshAttestation", type: "bytes" },
+      { name: "witnessSignature", type: "bytes" },
+      { name: "attestorSignature", type: "bytes" },
+      { name: "mintAmount", type: "uint128" },
+      { name: "expirationTimestamp", type: "uint64" },
+    ],
+    outputs: [],
+  },
+  {
+    type: "function",
+    name: "usedNonces",
+    stateMutability: "view",
+    inputs: [{ name: "nonce", type: "bytes16" }],
+    outputs: [{ name: "", type: "bool" }],
   },
   {
     type: "function",

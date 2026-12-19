@@ -11,25 +11,35 @@ import {
   type Hex,
 } from "viem";
 import { z } from "zod";
-import { pathMessengerAbi, quoterV2Abi, reverseForwarderFactoryAbi } from "./abi";
+import { pathMessengerAbi, reverseForwarderFactoryAbi } from "./abi";
 import {
   CCTP_PATH_PROVIDER_ID,
   DEFAULT_SLIPPAGE_BPS,
   ESTIMATED_DURATION_SECONDS,
   QUOTE_TTL_SECONDS,
   REFUND_WINDOW_SECONDS,
+  REVERSE_GAS,
 } from "./constants";
 import type { CctpPathContext } from "./context";
+import { quoteKeeperFee } from "./keeper-fee";
 import { applySlippage, shortfallBps } from "./pricing";
+import { quoteSwap } from "./uniswap";
 import type { UnsignedTransaction } from "../types";
 
 export type ReverseTerms = {
   suiRecipient: Hex;
   refundRecipient: Address;
   refundAfter: bigint;
+  /** Least USDC the swap may return after the keeper fee. */
   minOutput: bigint;
+  /** In USDG. Fixed here, so nobody can raise it once the user has accepted the quote. */
+  keeperFee: bigint;
+  feeRecipient: Address;
   transferId: Hex;
 };
+
+/** Terms of transfers quoted before the keeper fee existed. */
+export type LegacyReverseTerms = Omit<ReverseTerms, "keeperFee" | "feeRecipient">;
 
 export type ReversePayload = { direction: "reverse"; forwarder: Address; terms: ReverseTerms };
 
@@ -38,53 +48,72 @@ const evmAddr = hex.length(42).transform((v) => getAddress(v));
 const bytes32 = hex.length(66).transform((v) => v as Hex);
 const uint = z.string().regex(/^\d+$/).transform(BigInt);
 
+/** A stored payload, which may be older than the keeper fee. */
+export type StoredReversePayload = Omit<ReversePayload, "terms"> & {
+  terms: ReverseTerms | LegacyReverseTerms;
+};
+
+const legacyTermsSchema = z.object({
+  suiRecipient: bytes32,
+  refundRecipient: evmAddr,
+  refundAfter: uint,
+  minOutput: uint,
+  transferId: bytes32,
+});
+
+const termsSchema = legacyTermsSchema.extend({ keeperFee: uint, feeRecipient: evmAddr });
+
+const reverseMarker = z.object({ direction: z.literal("reverse") });
+
+/** Strict, so terms with only half of the fee fields are rejected instead of read as old ones. */
 const reversePayloadSchema = z.object({
   direction: z.literal("reverse"),
   forwarder: evmAddr,
-  terms: z.object({
-    suiRecipient: bytes32,
-    refundRecipient: evmAddr,
-    refundAfter: uint,
-    minOutput: uint,
-    transferId: bytes32,
-  }),
+  terms: z.union([termsSchema, legacyTermsSchema.strict()]),
 });
 
+/** Looks at the direction only, so a damaged reverse payload can never pass as a forward one. */
 export function isReverseExecutionPayload(value: unknown): boolean {
-  return reversePayloadSchema.safeParse(value).success;
+  return reverseMarker.safeParse(value).success;
 }
 
-export function isReverseQuoteRequest({ deployment, reverseForwarderFactory }: CctpPathContext, req: QuoteRequest) {
+export function parseReversePayload(value: unknown): StoredReversePayload {
+  return reversePayloadSchema.parse(value);
+}
+
+export function serializeReversePayload({ terms, ...payload }: ReversePayload) {
+  return {
+    ...payload,
+    terms: {
+      ...terms,
+      refundAfter: terms.refundAfter.toString(),
+      minOutput: terms.minOutput.toString(),
+      keeperFee: terms.keeperFee.toString(),
+    },
+  };
+}
+
+export function isReverseQuoteRequest(
+  { deployment, reverseForwarderFactory }: CctpPathContext,
+  req: QuoteRequest,
+) {
   if (!reverseForwarderFactory) return false;
   if (req.sourceChain !== "robinhood" || req.destinationChain !== "sui") return false;
   if (req.destinationAsset !== deployment.suiUsdcCoinType) return false;
   return isAddressEqual(req.sourceAsset as Address, deployment.robinhood.usdg);
 }
 
-async function quoteUsdgToUsdc({ deployment, parentChain }: CctpPathContext, amountIn: bigint): Promise<bigint> {
-  const { result } = await parentChain.simulateContract({
-    address: deployment.uniswap.quoterV2,
-    abi: quoterV2Abi,
-    functionName: "quoteExactInputSingle",
-    args: [
-      {
-        tokenIn: deployment.parentChainUsdg,
-        tokenOut: deployment.parentChainUsdc,
-        amountIn,
-        fee: deployment.uniswap.poolFee,
-        sqrtPriceLimitX96: 0n,
-      },
-    ],
-  });
-  return result[0];
-}
-
-function createReverseTerms(request: QuoteRequest, minOutput: bigint, now: Date): ReverseTerms {
+function createReverseTerms(
+  { feeRecipient, now }: CctpPathContext,
+  request: QuoteRequest,
+  amounts: Pick<ReverseTerms, "minOutput" | "keeperFee">,
+): ReverseTerms {
   return {
     suiRecipient: pad(request.recipient as Hex, { size: 32 }),
     refundRecipient: getAddress(request.sender),
-    refundAfter: BigInt(Math.floor(now.getTime() / 1000) + REFUND_WINDOW_SECONDS),
-    minOutput,
+    refundAfter: BigInt(Math.floor(now().getTime() / 1000) + REFUND_WINDOW_SECONDS),
+    ...amounts,
+    feeRecipient,
     transferId: keccak256(toHex(randomUUID())),
   };
 }
@@ -107,35 +136,47 @@ function toReverseQuote(
     inputAmount: request.amount,
     expectedOutput: amounts.swapOutput.toString(),
     minimumOutput: amounts.minOutput.toString(),
-    estimatedFee: "0",
+    estimatedFee: terms.keeperFee.toString(),
+    fees: [{ type: "network", amount: terms.keeperFee.toString() }],
     estimatedDurationSeconds: ESTIMATED_DURATION_SECONDS,
-    priceImpactBps: shortfallBps(BigInt(request.amount), amounts.swapOutput),
+    priceImpactBps: shortfallBps(BigInt(request.amount) - terms.keeperFee, amounts.swapOutput),
     expiresAt: expiresAt.toISOString(),
     routeSteps: [
       { chain: "robinhood", action: "burn", provider: "Paxos PATH", fromAsset: request.sourceAsset },
       { chain: "parent", action: "swap", provider: "Uniswap" },
       { chain: "sui", action: "mint", provider: "Circle CCTP", toAsset: request.destinationAsset },
     ],
-    executionPayload: {
-      ...payload,
-      terms: { ...terms, refundAfter: terms.refundAfter.toString(), minOutput: terms.minOutput.toString() },
-    },
+    executionPayload: serializeReversePayload(payload),
   };
 }
 
-export async function quoteReverseTransfer(ctx: CctpPathContext, request: QuoteRequest): Promise<RouteQuote[]> {
+export async function quoteReverseTransfer(
+  ctx: CctpPathContext,
+  request: QuoteRequest,
+): Promise<RouteQuote[]> {
   if (!isReverseQuoteRequest(ctx, request) || !ctx.reverseForwarderFactory) return [];
-  const swapOutput = await quoteUsdgToUsdc(ctx, BigInt(request.amount));
+  const { parentChainUsdc, parentChainUsdg, uniswap } = ctx.deployment;
+  const keeperFee = await quoteKeeperFee(ctx, REVERSE_GAS);
+  const swapInput = BigInt(request.amount) - keeperFee;
+  if (swapInput <= 0n) return [];
+  const swapOutput = await quoteSwap(ctx, {
+    tokenIn: parentChainUsdg,
+    tokenOut: parentChainUsdc,
+    amountIn: swapInput,
+    fee: uniswap.poolFee,
+  });
   const minOutput = applySlippage(swapOutput, request.slippageBps ?? DEFAULT_SLIPPAGE_BPS);
   if (minOutput <= 0n) return [];
-  const terms = createReverseTerms(request, minOutput, ctx.now());
+  const terms = createReverseTerms(ctx, request, { minOutput, keeperFee });
   const forwarder = await ctx.parentChain.readContract({
     address: ctx.reverseForwarderFactory,
     abi: reverseForwarderFactoryAbi,
     functionName: "predict",
     args: [terms],
   });
-  return [toReverseQuote(ctx, request, { direction: "reverse", forwarder, terms }, { swapOutput, minOutput })];
+  return [
+    toReverseQuote(ctx, request, { direction: "reverse", forwarder, terms }, { swapOutput, minOutput }),
+  ];
 }
 
 export function buildReverseSourceTransaction(ctx: CctpPathContext, quote: RouteQuote): UnsignedTransaction {

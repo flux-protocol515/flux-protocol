@@ -1,5 +1,11 @@
 import type { QuotesRepository } from "@flux/db";
-import { isReverseExecutionPayload, parsePayload, type CctpPathPayload } from "@flux/providers";
+import {
+  isReverseExecutionPayload,
+  parsePayload,
+  parseReversePayload,
+  type StoredCctpPathPayload,
+  type StoredReversePayload,
+} from "@flux/providers";
 
 async function readExecutionPayload(quotes: QuotesRepository, quoteId: string): Promise<unknown> {
   const quote = await quotes.findById(quoteId);
@@ -14,6 +20,13 @@ export async function isReverseQuote(quotes: QuotesRepository, quoteId: string):
 }
 
 /** Reads the forwarder terms that were fixed when the user accepted the quote. */
-export async function loadPayload(quotes: QuotesRepository, quoteId: string): Promise<CctpPathPayload> {
+export async function loadPayload(quotes: QuotesRepository, quoteId: string): Promise<StoredCctpPathPayload> {
   return parsePayload(await readExecutionPayload(quotes, quoteId));
+}
+
+export async function loadReversePayload(
+  quotes: QuotesRepository,
+  quoteId: string,
+): Promise<StoredReversePayload> {
+  return parseReversePayload(await readExecutionPayload(quotes, quoteId));
 }

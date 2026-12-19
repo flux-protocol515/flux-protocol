@@ -56,4 +56,41 @@ describe("API", () => {
     const response = await app.inject({ method: "POST", url: "/api/v1/transactions", payload });
     expect(response.statusCode).toBe(400);
   });
+
+  it("health/chains reports unconfigured RPCs without leaking URLs", async () => {
+    const app = await buildTestApp();
+    const response = await app.inject({ method: "GET", url: "/health/chains" });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({
+      status: "degraded",
+      network: "testnet",
+      chains: { sui: "unconfigured", robinhood: "unconfigured", parent: "unconfigured" },
+    });
+  });
+
+  it("admin endpoints are disabled without ADMIN_API_KEY and reject bad tokens", async () => {
+    const disabled = await buildTestApp();
+    const res1 = await disabled.inject({
+      method: "PATCH",
+      url: "/api/v1/admin/providers/cctp-path",
+      payload: { isEnabled: false },
+    });
+    expect(res1.statusCode).toBe(503);
+
+    const adminEnv = loadApiEnv({
+      FLUX_NETWORK: "testnet",
+      SUPABASE_URL: "http://127.0.0.1:9",
+      SUPABASE_SERVICE_ROLE_KEY: "service-role-key-placeholder",
+      API_CORS_ORIGINS: "http://localhost:3000",
+      ADMIN_API_KEY: "test-admin-secret-key-20chars",
+    });
+    const secured = await buildApp(createDeps(adminEnv, createDbClient(adminEnv)));
+    const res2 = await secured.inject({
+      method: "PATCH",
+      url: "/api/v1/admin/providers/cctp-path",
+      headers: { authorization: "Bearer wrong-token" },
+      payload: { isEnabled: false },
+    });
+    expect(res2.statusCode).toBe(401);
+  });
 });

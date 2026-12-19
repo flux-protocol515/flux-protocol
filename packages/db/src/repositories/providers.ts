@@ -13,6 +13,12 @@ export function createProvidersRepository(db: DbClient) {
     async upsert(provider: ProviderInsert): Promise<ProviderRow> {
       return unwrap(await db.from("providers").upsert(provider, { onConflict: "id" }).select("*").single());
     },
+    async setEnabled(id: string, isEnabled: boolean): Promise<ProviderRow | null> {
+      const rows = unwrap(
+        await db.from("providers").update({ is_enabled: isEnabled }).eq("id", id).select("*"),
+      );
+      return rows[0] ?? null;
+    },
   };
 }
 

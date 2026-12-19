@@ -10,6 +10,9 @@ export type RouteStep = {
   toAsset?: string;
 };
 
+/** `network` pays the gas of the steps FLUX runs for the user; `delivery` is taken by the bridge. */
+export type RouteFee = { type: "network" | "delivery"; amount: string };
+
 export type RouteQuote = {
   quoteId: string;
   providerId: string;
@@ -22,6 +25,8 @@ export type RouteQuote = {
   minimumOutput?: string;
   /** In the destination asset, already deducted from expectedOutput and minimumOutput. */
   estimatedFee?: string;
+  /** What estimatedFee is made of, in the destination asset. Source and destination count as 1:1. */
+  fees?: RouteFee[];
   estimatedDurationSeconds?: number;
   priceImpactBps?: number;
   expiresAt?: string;

@@ -20,3 +20,14 @@ export const DEFAULT_SLIPPAGE_BPS = 50;
 export const STABLECOIN_DECIMALS = 6;
 
 export const QUOTE_TTL_SECONDS = 5 * 60;
+
+/**
+ * Gas the keeper spends on the parent chain per transfer, measured on Ethereum: the mint into the
+ * forwarder (a real transaction) plus deployAndForward (on a fork), rounded up.
+ */
+export const FORWARD_GAS = 1_100_000n;
+/** The reverse keeper also pays a mint on Sui. It costs about a cent, which the margin covers. */
+export const REVERSE_GAS = 1_150_000n;
+
+/** Added to the gas cost, because the keeper acts minutes after the fee was fixed. */
+export const KEEPER_FEE_MARGIN_BPS = 5_000;

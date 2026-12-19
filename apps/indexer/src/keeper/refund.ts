@@ -1,5 +1,6 @@
-import { forwarderAbi, forwarderFactoryAbi, type CctpPathPayload } from "@flux/providers";
+import { forwarderAbi, forwarderFactoryCall, type StoredCctpPathPayload } from "@flux/providers";
 import type { Hash } from "viem";
+import { sendFactoryCall } from "./factory";
 import type { Keeper } from "./keeper";
 import { waitForSuccess } from "./receipts";
 import { ensureMinted } from "./relay";
@@ -11,16 +12,10 @@ import { ensureMinted } from "./relay";
 export async function refundTransfer(
   keeper: Keeper,
   sourceTxHash: string,
-  payload: CctpPathPayload,
+  payload: StoredCctpPathPayload,
 ): Promise<Hash | null> {
   if (!(await ensureMinted(keeper, sourceTxHash, payload))) return null;
-  const deployHash = await keeper.wallet.writeContract({
-    address: keeper.forwarderFactory,
-    abi: forwarderFactoryAbi,
-    functionName: "deploy",
-    args: [payload.terms],
-  });
-  await waitForSuccess(keeper, deployHash, "deploy");
+  await sendFactoryCall(keeper, forwarderFactoryCall(keeper, "deploy", payload.terms), "deploy");
   const refundHash = await keeper.wallet.writeContract({
     address: payload.forwarder,
     abi: forwarderAbi,

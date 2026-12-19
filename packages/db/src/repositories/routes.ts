@@ -36,6 +36,12 @@ export function createRoutesRepository(db: DbClient) {
     async upsert(route: RouteInsert): Promise<RouteRow> {
       return unwrap(await db.from("routes").upsert(route, { onConflict: ROUTE_KEY }).select("*").single());
     },
+    async setEnabled(id: string, isEnabled: boolean): Promise<RouteRow | null> {
+      const rows = unwrap(
+        await db.from("routes").update({ is_enabled: isEnabled }).eq("id", id).select("*"),
+      );
+      return rows[0] ?? null;
+    },
   };
 }
 

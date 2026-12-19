@@ -9,24 +9,48 @@
     "@flux/api#dev": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS"]
+      "passThroughEnv": [
+        "PARENT_CHAIN_RPC_URL",
+        "FORWARDER_FACTORY_ADDRESS",
+        "REVERSE_FORWARDER_FACTORY_ADDRESS",
+        "KEEPER_FEE_RECIPIENT"
+      ]
     },
     "@flux/api#start": {
       "dependsOn": ["build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS"]
+      "passThroughEnv": [
+        "PARENT_CHAIN_RPC_URL",
+        "FORWARDER_FACTORY_ADDRESS",
+        "REVERSE_FORWARDER_FACTORY_ADDRESS",
+        "KEEPER_FEE_RECIPIENT"
+      ]
     },
     "@flux/indexer#dev": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS", "KEEPER_PRIVATE_KEY"]
+      "passThroughEnv": [
+        "PARENT_CHAIN_RPC_URL",
+        "FORWARDER_FACTORY_ADDRESS",
+        "REVERSE_FORWARDER_FACTORY_ADDRESS",
+        "KEEPER_FEE_RECIPIENT",
+        "KEEPER_PRIVATE_KEY",
+        "KEEPER_SUI_PRIVATE_KEY"
+      ]
     },
     "@flux/indexer#start": {
       "dependsOn": ["build"],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["PARENT_CHAIN_RPC_URL", "FORWARDER_FACTORY_ADDRESS", "KEEPER_PRIVATE_KEY"]
+      "passThroughEnv": [
+        "PARENT_CHAIN_RPC_URL",
+        "FORWARDER_FACTORY_ADDRESS",
+        "REVERSE_FORWARDER_FACTORY_ADDRESS",
+        "KEEPER_FEE_RECIPIENT",
+        "KEEPER_PRIVATE_KEY",
+        "KEEPER_SUI_PRIVATE_KEY"
+      ]
     },
     "lint": {},
     "typecheck": {},

@@ -8,10 +8,15 @@ import type { NavItem } from "@/lib/content/navigation";
 /** HUD menu tabs. Works for in-page anchors (landing) and routes (app). */
 export function HudMenu({ items }: { items: readonly NavItem[] }) {
   const pathname = usePathname();
+  const routeMenu = items.every(({ href }) => href.startsWith("/"));
+  const activeHref = items.reduce((current, { href }) => {
+    const matches = pathname === href || (href.startsWith("/") && pathname.startsWith(`${href}/`));
+    return matches && href.length > current.length ? href : current;
+  }, "");
   return (
-    <nav className="menu" aria-label="Main">
+    <nav className={cx("menu", routeMenu && "menu--routes")} aria-label="Main">
       {items.map((item) => {
-        const active = pathname === item.href;
+        const active = activeHref === item.href;
         return (
           <Link
             key={item.href}
@@ -19,10 +24,16 @@ export function HudMenu({ items }: { items: readonly NavItem[] }) {
             className={cx(active && "is-active")}
             aria-current={active ? "page" : undefined}
           >
-            <i className="menu-dots dots-dark" aria-hidden />
-            <span>
-              <HoverScramble text={item.label} />
-            </span>
+            {routeMenu ? (
+              item.label
+            ) : (
+              <>
+                <i className="menu-dots dots-dark" aria-hidden />
+                <span>
+                  <HoverScramble text={item.label} />
+                </span>
+              </>
+            )}
           </Link>
         );
       })}

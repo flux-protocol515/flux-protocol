@@ -1,20 +1,20 @@
 {
   "stats": [
     {
-      "label": "Volume routed",
-      "value": "$128.4M"
+      "label": "Directions",
+      "value": "Both ways"
     },
     {
-      "label": "Transfers completed",
-      "value": "214,630"
+      "label": "Estimated time",
+      "value": "~10 min"
     },
     {
-      "label": "Median arrival time",
-      "value": "2m 41s"
+      "label": "Quote valid for",
+      "value": "5 min"
     },
     {
-      "label": "Success rate",
-      "value": "99.7%"
+      "label": "Refund opens after",
+      "value": "7 days"
     }
   ],
   "routePreview": {
@@ -24,38 +24,38 @@
       "chain": "Sui"
     },
     "receive": {
-      "amount": "998.42",
+      "amount": "998.50",
       "asset": "USDG",
       "chain": "Robinhood Chain"
     },
     "details": [
       {
-        "label": "Network fees",
-        "value": "$0.84"
+        "label": "Network fee",
+        "value": "1.38 USDG"
       },
       {
-        "label": "Protocol fee",
-        "value": "$0.74"
+        "label": "Delivery fee",
+        "value": "0.02 USDG"
       },
       {
         "label": "Estimated time",
-        "value": "~3 min"
+        "value": "About 10 min"
       },
       {
-        "label": "Best route",
-        "value": "Direct"
+        "label": "Route",
+        "value": "CCTP + Uniswap + PATH"
       }
     ]
   },
   "networks": [
     {
       "name": "Sui",
-      "role": "Send from",
-      "description": "Start the transfer from any Sui wallet. You sign once, on this side only.",
+      "role": "Send or receive",
+      "description": "Send USDC with one signature, or receive it at any Sui address.",
       "assets": ["USDC"],
       "details": [
         {
-          "label": "Wallet",
+          "label": "Wallet to send",
           "value": "Any Sui wallet"
         },
         {
@@ -63,28 +63,28 @@
           "value": "SUI"
         },
         {
-          "label": "Typical confirmation",
-          "value": "Under 1 s"
+          "label": "Moves through",
+          "value": "Circle CCTP"
         }
       ]
     },
     {
       "name": "Robinhood Chain",
-      "role": "Receive on",
-      "description": "Funds arrive as USDG at any EVM address on Robinhood Chain.",
+      "role": "Send or receive",
+      "description": "Receive USDG at any EVM address you control, or send it from an EVM wallet.",
       "assets": ["USDG"],
       "details": [
         {
-          "label": "Wallet",
-          "value": "Any EVM address"
+          "label": "Wallet to send",
+          "value": "Any EVM wallet"
         },
         {
           "label": "Gas token",
           "value": "ETH"
         },
         {
-          "label": "Typical confirmation",
-          "value": "About 2 s"
+          "label": "Moves through",
+          "value": "Paxos PATH"
         }
       ]
     }
@@ -92,35 +92,35 @@
   "faq": [
     {
       "question": "Does FLUX hold my funds?",
-      "answer": "No. You sign every transaction in your own wallet, and FLUX never asks for your seed phrase or private key."
+      "answer": "No. You sign in your own wallet, and each transfer runs through its own contract that can only pay your recipient or refund you. FLUX never asks for your seed phrase or private key."
     },
     {
       "question": "Which wallets can I use?",
-      "answer": "Any Sui wallet to send, and any EVM address on Robinhood Chain to receive. You only sign on the Sui side."
+      "answer": "A Sui wallet to send from Sui, or an EVM wallet to send from Robinhood Chain. To receive you only need an address. Use one that you control yourself, not an exchange deposit address."
     },
     {
       "question": "How long does a transfer take?",
-      "answer": "Most transfers arrive within a few minutes. You see an estimate before you sign and live progress after."
+      "answer": "About 10 minutes as an estimate. You see the expected time before you sign and live progress after."
     },
     {
       "question": "What does a transfer cost?",
-      "answer": "Network fees and the protocol fee are itemised before you confirm. The amount you see is the amount the recipient should get, with no hidden charges."
+      "answer": "A network fee that follows Ethereum gas, and a small Paxos delivery fee when you send to Robinhood Chain. Both are in the quote and are already deducted from the estimated amount."
     },
     {
       "question": "Is there a minimum or maximum amount?",
-      "answer": "Limits depend on the liquidity available for the route. The app shows them as soon as you enter an amount."
+      "answer": "There is no fixed limit, but the amount must be larger than the fees, and Paxos can cap what the route accepts. If an amount cannot be sent, the app gives no quote."
     },
     {
       "question": "What if I enter the wrong recipient address?",
-      "answer": "Transfers on public chains cannot be reversed. FLUX checks the address format and asks you to review it before you sign, so make sure it matches your Robinhood Chain wallet."
+      "answer": "Transfers cannot be reversed or redirected after you sign. FLUX checks the format of the address, but not who owns it, so compare it with your wallet first."
     },
     {
       "question": "What happens if a transfer fails?",
-      "answer": "Every transfer has a clear status. If a route fails, your funds are refunded and the app shows each step of the recovery."
+      "answer": "If the swap has not run within 7 days, the funds are returned on Ethereum: to the recipient address when sent from Sui, or to the sender when sent from Robinhood Chain. Other cases go to manual review."
     },
     {
       "question": "Can I check a transfer later?",
-      "answer": "Yes. Every transfer stays in Activity with its current status and the transaction on each chain."
+      "answer": "Yes. Connect the wallet you sent from, and Activity shows each transfer with its status and the transaction on each chain."
     }
   ]
 }

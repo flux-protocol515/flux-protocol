@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { toBase64 } from "@mysten/sui/utils";
 import { CCTP_DOMAINS, type RouteQuote, type TransactionStatus } from "@flux/domain";
+import { isHash } from "viem";
 import type {
   CrossChainProvider,
   NormalizedTransactionStatus,
@@ -12,6 +13,7 @@ import { createContext, type CctpPathConfig, type CctpPathContext } from "./cont
 import { fetchBurnAttestation, type BurnAttestation } from "./iris";
 import { quoteTransfer } from "./quote";
 import { buildReverseSourceTransaction, isReverseQuoteRequest, quoteReverseTransfer } from "./reverse";
+import { robinhoodSourceStatus } from "./robinhood-source";
 import { buildBurnTransaction } from "./sui-burn";
 import { parsePayload } from "./terms";
 
@@ -42,14 +44,24 @@ async function buildSource(
 }
 
 async function sourceStatus(ctx: CctpPathContext, digest: string): Promise<NormalizedTransactionStatus> {
-  if (digest.startsWith("0x")) return { status: "SOURCE_CONFIRMED", sourceTxHash: digest, raw: { evm: true } };
+  if (isHash(digest)) return robinhoodSourceStatus(ctx, digest);
   const attestation = await fetchBurnAttestation(ctx.deployment.irisApiUrl, CCTP_DOMAINS.sui, digest);
   return { status: STATUS_BY_ATTESTATION[attestation.state], sourceTxHash: digest, raw: attestation };
 }
 
 function capabilitiesFor(ctx: CctpPathContext) {
-  const suiUsdc = { chain: "sui" as const, symbol: "USDC", tokenAddress: ctx.deployment.suiUsdcCoinType, decimals: 6 };
-  const rhUsdg = { chain: "robinhood" as const, symbol: "USDG", tokenAddress: ctx.deployment.robinhood.usdg, decimals: 6 };
+  const suiUsdc = {
+    chain: "sui" as const,
+    symbol: "USDC",
+    tokenAddress: ctx.deployment.suiUsdcCoinType,
+    decimals: 6,
+  };
+  const rhUsdg = {
+    chain: "robinhood" as const,
+    symbol: "USDG",
+    tokenAddress: ctx.deployment.robinhood.usdg,
+    decimals: 6,
+  };
   const routes: ProviderCapabilities["routes"] = [{ source: suiUsdc, destination: rhUsdg }];
   if (ctx.reverseForwarderFactory) routes.push({ source: rhUsdg, destination: suiUsdc });
   return {
@@ -69,7 +81,9 @@ export function createCctpPathProvider(config: CctpPathConfig): CrossChainProvid
     getQuote: (request) =>
       isReverseQuoteRequest(ctx, request) ? quoteReverseTransfer(ctx, request) : quoteTransfer(ctx, request),
     buildSourceTransaction: async (quote, sender) =>
-      quote.sourceChain === "robinhood" ? buildReverseSourceTransaction(ctx, quote) : buildSource(ctx, quote, sender),
+      quote.sourceChain === "robinhood"
+        ? buildReverseSourceTransaction(ctx, quote)
+        : buildSource(ctx, quote, sender),
     getTransactionStatus: (digest) => sourceStatus(ctx, digest),
   };
 }

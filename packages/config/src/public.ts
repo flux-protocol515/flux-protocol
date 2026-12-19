@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { networkField, optionalUrlField, urlField } from "./fields";
+import { networkField, optionalField, optionalUrlField, urlField } from "./fields";
 import { parseEnv } from "./parse-env";
 
 // The only env that may reach the browser. Values must be public data.
@@ -15,6 +15,8 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_MAINNET_SUI_EXPLORER_URL: optionalUrlField,
   NEXT_PUBLIC_TESTNET_RH_EXPLORER_URL: optionalUrlField,
   NEXT_PUBLIC_MAINNET_RH_EXPLORER_URL: optionalUrlField,
+  // WalletConnect uses a public project identifier in browser apps.
+  NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: optionalField(z.string().regex(/^[a-f0-9]{32}$/i)),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

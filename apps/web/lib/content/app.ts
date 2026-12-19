@@ -1,28 +1,32 @@
 import type { Step } from "@/components/ui/StepList";
 
 export const TRANSFER = {
-  eyebrow: "Sui to Robinhood Chain",
+  eyebrow: "Sui and Robinhood Chain",
   title: "Transfer",
-  description:
-    "Send USDC from Sui and receive USDG on Robinhood Chain with one Sui wallet. You see the full cost before you sign.",
+  description: "Move USDC and USDG between Sui and Robinhood Chain. Review the cost before you sign.",
   /** Shown until the live route loads; the route's own asset data replaces it. */
-  sourceAsset: { symbol: "USDC", decimals: 6 },
-  amountHint: "Amount of USDC to send from your Sui wallet.",
+  assets: {
+    sui: { symbol: "USDC", decimals: 6 },
+    robinhood: { symbol: "USDG", decimals: 6 },
+  },
+  amountHint: "Enter the amount to send from your source wallet.",
   recipientHint: "The Robinhood Chain address that receives the USDG.",
   suiRecipientHint: "The Sui address that receives the USDC.",
   recipientError: "Enter a valid address: 0x followed by 40 characters.",
   suiRecipientError: "Enter a valid Sui address: 0x followed by 64 characters.",
   amountError: "Enter an amount greater than 0 with up to 6 decimals.",
+  insufficientBalance: "Amount exceeds your available balance.",
   summaryPlaceholder: "After quote",
   unavailable: {
-    title: "Transfers are paused",
-    body: "No route is open right now. Nothing was sent and nothing was signed.",
+    title: "Route unavailable",
+    body: "This direction is currently unavailable on the selected network.",
   },
   labels: {
     loading: "Loading route",
     connect: "Connect your Sui wallet",
     connectEvm: "Connect your EVM wallet",
     amount: "Enter an amount",
+    insufficientBalance: "Insufficient balance",
     recipient: "Enter a recipient address",
     quote: "Get quote",
     refreshQuote: "Refresh quote",
@@ -30,31 +34,41 @@ export const TRANSFER = {
     sign: "Sign in wallet",
     signing: "Confirm in your wallet",
     again: "Start another transfer",
+    checked: "I checked, start a new transfer",
   },
-  noQuote: "No route can take this transfer right now. Try a different amount.",
+  noQuote: "Amount is too small to cover network fees, or this route is temporarily unavailable. Try at least 1 USDC/USDG.",
   quoteExpired: "This quote has expired. Request a new quote before signing.",
   quoteMismatch: "The quote does not match your request. Request a new quote.",
   rejected: "You cancelled the request in your wallet. Nothing was sent.",
-  failedOnSui: "The transaction failed on Sui. Your funds were not moved.",
-  submitted: {
-    title: "Transfer started",
-    body: "Your transaction is on Sui. Follow each stage until the funds arrive.",
-    action: "Track this transfer",
+  notStarted: "The transfer could not be started. Nothing was sent. Try again.",
+  uncertain: {
+    title: "Your transaction may have been sent",
+    body: "We lost contact before it was confirmed. Check Activity, your wallet history or the explorer before you try again, so you do not send it twice.",
+    activity: "Open Activity",
   },
+  suiSignatureIncomplete:
+    "Signature was not completed, so nothing was sent. Using a Ledger? Open the Sui app on the device, or use a wallet that supports Sui on Ledger.",
+  failedOnSui: "The transaction failed on Sui. Your funds were not moved.",
+  trackTransfer: "Track this transfer",
   freeFee: "No provider fee",
+  fees: {
+    total: "Fees",
+    network: "Network fee",
+    delivery: "Delivery fee",
+  },
 };
 
 export const TRANSFER_GUIDE = {
   title: "What happens next",
   steps: [
     { title: "Quote", description: "We check verified routes and show the full cost." },
-    { title: "Sign", description: "You approve one transaction in your Sui wallet." },
-    { title: "Sent on Sui", description: "Your transaction is confirmed on the source chain." },
-    { title: "Bridging", description: "Your USDC is swapped to USDG and sent to Robinhood Chain." },
-    { title: "Arrived", description: "Funds are confirmed on Robinhood Chain." },
+    { title: "Sign", description: "Approve the transfer with the wallet on the source chain." },
+    { title: "Sent", description: "Your transaction is confirmed on the source chain." },
+    { title: "Bridging", description: "Your assets are swapped and sent to the destination chain." },
+    { title: "Arrived", description: "Funds are confirmed on the destination chain." },
   ] satisfies Step[],
   notes: [
-    "Signing on Sui does not mean the funds have arrived yet.",
+    "Wait for destination confirmation after signing.",
     "The last bridge step cannot be reversed. Check the recipient address before you sign.",
     "Estimates are not guarantees. Final amounts come from the chain.",
     "FLUX will never ask for your seed phrase.",
@@ -70,7 +84,7 @@ export const ACTIVITY = {
   emptyAction: "Start a transfer",
   guideTitle: "Status guide",
   connectTitle: "Connect your wallet",
-  connectDescription: "Connect the Sui wallet you sent from to see your transfers.",
+  connectDescription: "Connect the wallet you sent from to see your transfers.",
   loadError: "Activity could not be loaded. Try again in a moment.",
 };
 

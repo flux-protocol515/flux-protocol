@@ -6,8 +6,8 @@ import { useNetwork } from "./NetworkProvider";
 import styles from "./NetworkSwitch.module.css";
 
 const NETWORKS: { id: Network; label: string }[] = [
-  { id: "testnet", label: "Testnet" },
   { id: "mainnet", label: "Mainnet" },
+  { id: "testnet", label: "Testnet" },
 ];
 
 /** Header network selector for switching between Testnet and Mainnet. */

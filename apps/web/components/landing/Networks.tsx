@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
+import { ChainLogo, chainIdByName } from "@/components/ui/ChainBadge";
 import { Panel } from "@/components/ui/Panel";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SummaryList } from "@/components/ui/SummaryList";
@@ -9,8 +10,14 @@ import { Section } from "./Section";
 import styles from "./Networks.module.css";
 
 function NetworkCard({ network }: { network: Network }) {
+  const chainId = chainIdByName(network.name);
   return (
-    <Panel eyebrow={network.role} title={network.name} description={network.description}>
+    <Panel
+      eyebrow={network.role}
+      title={network.name}
+      description={network.description}
+      actions={chainId ? <ChainLogo chainId={chainId} size={36} /> : undefined}
+    >
       <SummaryList items={network.details} />
       <div className={styles.assets}>
         {network.assets.map((asset) => (

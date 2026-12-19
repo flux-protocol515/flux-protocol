@@ -6,14 +6,6 @@
   --u: calc(100vw / 1920);
   text-transform: uppercase;
 }
-@media (hover: hover) {
-  .xp,
-  .xp a,
-  .xp button,
-  .xp input {
-    cursor: none;
-  }
-}
 
 .dim {
   color: var(--white-50);
@@ -47,6 +39,15 @@
 }
 .scene-shade.is-dim {
   background: rgba(0, 0, 0, 0.55);
+}
+/* Stacked layout: text runs right over the 3D logo, so the scene steps back to keep it readable. */
+@media (max-width: 900px) {
+  .scene-shade {
+    background: rgba(0, 0, 0, 0.55);
+  }
+  .scene-shade.is-dim {
+    background: rgba(0, 0, 0, 0.72);
+  }
 }
 .vignette {
   position: fixed;
@@ -236,11 +237,33 @@
   opacity: 0;
   transition: opacity 1.2s var(--ease-out-quart) 0.2s;
 }
+.hud::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--u) * 145);
+  background: linear-gradient(to bottom, rgba(10, 10, 9, 0.92) 55%, rgba(10, 10, 9, 0));
+  pointer-events: none;
+  z-index: 1;
+}
 .hud.is-in {
   opacity: 1;
 }
-.hud * {
+.hud-logo,
+.menu,
+.menu a,
+.hud-actions,
+.hud-actions *,
+.hud-foot a {
   pointer-events: auto;
+}
+.ruler-left,
+.ruler-right,
+.vlabels,
+.vlabels * {
+  pointer-events: none;
 }
 .hud svg {
   overflow: visible;
@@ -254,6 +277,7 @@
   height: calc(var(--u) * 90);
   display: grid;
   place-items: center;
+  z-index: 3;
 }
 .hud-logo svg {
   position: absolute;
@@ -315,6 +339,39 @@
 }
 .menu a span {
   position: relative;
+}
+
+.menu--routes {
+  gap: 4px;
+}
+
+.menu.menu--routes a {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.menu.menu--routes a:not(.is-active):hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.menu.menu--routes a.is-active {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--black);
+  font-weight: 700;
+}
+
+.menu.menu--routes a:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
 }
 
 .hud-frame {
@@ -487,6 +544,9 @@
   .xp {
     --u: calc(100vw / 760);
   }
+  .hud::before {
+    height: 76px;
+  }
   .menu {
     top: auto;
     bottom: 0;
@@ -508,6 +568,9 @@
     font-size: 11px;
     line-height: 13px;
     text-align: center;
+  }
+  .menu.menu--routes a {
+    min-height: 44px;
   }
   .hud-logo {
     width: 160px;
@@ -564,6 +627,7 @@
   display: flex;
   align-items: center;
   gap: calc(var(--u) * 20);
+  z-index: 5;
 }
 .hud-launch {
   display: flex;
@@ -588,6 +652,22 @@
   opacity: 0.55;
   pointer-events: none;
 }
+.hud-social {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--u) * 84);
+  height: calc(var(--u) * 84);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  transition: color var(--duration-fast), border-color var(--duration-fast);
+}
+.hud-social:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
 @media (max-width: 900px) {
   .hud-actions {
     right: 10px;
@@ -598,6 +678,10 @@
     height: 52px;
     padding: 0 16px;
     font-size: 12px;
+  }
+  .hud-social {
+    width: 52px;
+    height: 52px;
   }
 }
 @media (max-width: 600px) {

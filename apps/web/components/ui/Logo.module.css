@@ -1,8 +1,22 @@
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36em;
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.18em;
   line-height: 1;
   color: var(--color-text);
   text-transform: uppercase;
+}
+/* Two classes, so a parent that positions its own svg (the HUD bracket) does not stretch the mark. */
+.logo .mark {
+  position: static;
+  flex: none;
+  width: auto;
+  height: 0.95em;
+}
+/* Letter spacing also adds space after the last letter; this takes it back so the logo centers. */
+.name {
+  margin-right: -0.18em;
 }

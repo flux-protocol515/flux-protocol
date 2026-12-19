@@ -1,5 +1,6 @@
 import type { ApiEnv } from "@flux/config/server";
 import {
+  createAdminAuditLogsRepository,
   createAssetsRepository,
   createProvidersRepository,
   createQuotesRepository,
@@ -25,6 +26,7 @@ export function createDeps(env: ApiEnv, db: DbClient): AppDeps {
     assets: createAssetsRepository(db),
     providers,
     routes,
+    adminAuditLogs: createAdminAuditLogsRepository(db),
     quoteService: createQuoteService({ registry, routes, providers, quotes }),
     transactionService: createTransactionService({
       registry,

@@ -2,27 +2,18 @@ import { CCTP_DOMAINS } from "@flux/domain";
 import {
   fetchBurnAttestation,
   fetchLastPathSend,
-  forwarderFactoryAbi,
+  forwarderFactoryCall,
+  messageNonce,
   messageTransmitterV2Abi,
   pathMessengerAbi,
-  type CctpPathPayload,
+  type StoredCctpPathPayload,
 } from "@flux/providers";
-import { erc20Abi, isAddressEqual, parseEventLogs, slice, type Hash, type Hex, type Log } from "viem";
+import { erc20Abi, isAddressEqual, parseEventLogs, type Hash, type Hex, type Log } from "viem";
+import { assertPredicted, sendFactoryCall } from "./factory";
 import type { Keeper } from "./keeper";
 import { waitForSuccess } from "./receipts";
 
-/** Refuses to act unless the stored forwarder is exactly the one its terms derive. */
-async function assertForwarderMatchesTerms(keeper: Keeper, payload: CctpPathPayload): Promise<void> {
-  const predicted = await keeper.parentChain.readContract({
-    address: keeper.forwarderFactory,
-    abi: forwarderFactoryAbi,
-    functionName: "predict",
-    args: [payload.terms],
-  });
-  if (!isAddressEqual(predicted, payload.forwarder)) throw new Error("Forwarder does not match its terms");
-}
-
-async function forwarderBalance(keeper: Keeper, payload: CctpPathPayload): Promise<bigint> {
+async function forwarderBalance(keeper: Keeper, payload: StoredCctpPathPayload): Promise<bigint> {
   return keeper.parentChain.readContract({
     address: keeper.deployment.parentChainUsdc,
     abi: erc20Abi,
@@ -41,13 +32,6 @@ async function receiveMint(keeper: Keeper, message: Hex, attestation: Hex): Prom
   return waitForSuccess(keeper, hash, "receiveMessage");
 }
 
-/** Position of the 32-byte nonce in a CCTP V2 message: after version and both domains. */
-const NONCE_START = 12;
-
-export function messageNonce(message: Hex): Hex {
-  return slice(message, NONCE_START, NONCE_START + 32);
-}
-
 async function isReceived(keeper: Keeper, message: Hex): Promise<boolean> {
   const used = await keeper.parentChain.readContract({
     address: keeper.deployment.cctpParentChain.messageTransmitterV2,
@@ -62,8 +46,8 @@ async function isReceived(keeper: Keeper, message: Hex): Promise<boolean> {
  * Makes sure the burned USDC sits in the forwarder. False while Circle has not attested the burn.
  * A small balance proves nothing: anyone can send the forwarder dust, so Circle's record decides.
  */
-export async function ensureMinted(keeper: Keeper, sourceTxHash: string, payload: CctpPathPayload) {
-  await assertForwarderMatchesTerms(keeper, payload);
+export async function ensureMinted(keeper: Keeper, sourceTxHash: string, payload: StoredCctpPathPayload) {
+  await assertPredicted(keeper, forwarderFactoryCall(keeper, "predict", payload.terms), payload.forwarder);
   if ((await forwarderBalance(keeper, payload)) >= payload.terms.minOutput) return true;
   const burn = await fetchBurnAttestation(keeper.deployment.irisApiUrl, CCTP_DOMAINS.sui, sourceTxHash);
   if (burn.state !== "complete") return false;
@@ -73,7 +57,7 @@ export async function ensureMinted(keeper: Keeper, sourceTxHash: string, payload
 
 export type ForwardResult = { forwardTxHash: Hash; pathReceipt: Hex };
 
-function pathReceiptFrom(keeper: Keeper, payload: CctpPathPayload, logs: Log[]): Hex {
+function pathReceiptFrom(keeper: Keeper, payload: StoredCctpPathPayload, logs: Log[]): Hex {
   const sends = parseEventLogs({ abi: pathMessengerAbi, eventName: "CrossChainSendInitiated", logs });
   const send = sends.find(
     ({ address, args }) =>
@@ -84,7 +68,11 @@ function pathReceiptFrom(keeper: Keeper, payload: CctpPathPayload, logs: Log[]):
   return send.args.receipt;
 }
 
-async function forwardResult(keeper: Keeper, payload: CctpPathPayload, hash: Hash): Promise<ForwardResult> {
+async function forwardResult(
+  keeper: Keeper,
+  payload: StoredCctpPathPayload,
+  hash: Hash,
+): Promise<ForwardResult> {
   const { logs } = await keeper.parentChain.getTransactionReceipt({ hash });
   return { forwardTxHash: hash, pathReceipt: pathReceiptFrom(keeper, payload, logs) };
 }
@@ -94,20 +82,18 @@ async function forwardResult(keeper: Keeper, payload: CctpPathPayload, hash: Has
  * Finding the earlier send lets the transfer continue instead of getting stuck. The forwarder's
  * balance is no proof either way, because anyone can send it a little USDC afterwards.
  */
-async function findEarlierForward(keeper: Keeper, payload: CctpPathPayload): Promise<ForwardResult | null> {
+async function findEarlierForward(
+  keeper: Keeper,
+  payload: StoredCctpPathPayload,
+): Promise<ForwardResult | null> {
   if (!(await keeper.parentChain.getCode({ address: payload.forwarder }))) return null;
   const hash = await fetchLastPathSend(keeper.deployment.path.apiUrl, payload.forwarder);
   return hash ? forwardResult(keeper, payload, hash) : null;
 }
 
-async function forward(keeper: Keeper, payload: CctpPathPayload): Promise<ForwardResult> {
-  const hash = await keeper.wallet.writeContract({
-    address: keeper.forwarderFactory,
-    abi: forwarderFactoryAbi,
-    functionName: "deployAndForward",
-    args: [payload.terms],
-  });
-  await waitForSuccess(keeper, hash, "deployAndForward");
+async function forward(keeper: Keeper, payload: StoredCctpPathPayload): Promise<ForwardResult> {
+  const call = forwarderFactoryCall(keeper, "deployAndForward", payload.terms);
+  const hash = await sendFactoryCall(keeper, call, "deployAndForward");
   return forwardResult(keeper, payload, hash);
 }
 
@@ -118,7 +104,7 @@ async function forward(keeper: Keeper, payload: CctpPathPayload): Promise<Forwar
 export async function relayTransfer(
   keeper: Keeper,
   sourceTxHash: string,
-  payload: CctpPathPayload,
+  payload: StoredCctpPathPayload,
 ): Promise<ForwardResult | null> {
   const earlier = await findEarlierForward(keeper, payload);
   if (earlier) return earlier;

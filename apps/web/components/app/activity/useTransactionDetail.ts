@@ -9,7 +9,7 @@ export type DetailState =
 const REFRESH_MS = 10_000;
 
 /** Loads one transfer and keeps refreshing it until its status is final. */
-export function useTransactionDetail(id: string): DetailState {
+export function useTransactionDetail(id: string, retryOnError = false): DetailState {
   const [state, setState] = useState<DetailState>({ status: "loading" });
   useEffect(() => {
     let active = true;
@@ -21,7 +21,9 @@ export function useTransactionDetail(id: string): DetailState {
         setState({ status: "ready", detail });
         if (!isTerminalStatus(detail.transaction.status)) timer = setTimeout(load, REFRESH_MS);
       } catch {
-        if (active) setState({ status: "failed" });
+        if (!active) return;
+        setState({ status: "failed" });
+        if (retryOnError) timer = setTimeout(load, REFRESH_MS);
       }
     };
     void load();
@@ -29,6 +31,6 @@ export function useTransactionDetail(id: string): DetailState {
       active = false;
       clearTimeout(timer);
     };
-  }, [id]);
+  }, [id, retryOnError]);
   return state;
 }

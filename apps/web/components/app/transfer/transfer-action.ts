@@ -20,6 +20,7 @@ function readinessBlock(
   if (direction === "sui-to-rh" && !connected) return blocked(LABELS.connect);
   if (direction === "rh-to-sui" && !connected) return blocked(LABELS.connectEvm);
   if (!form.amountBaseUnits) return blocked(LABELS.amount);
+  if (form.insufficientBalance) return blocked(LABELS.insufficientBalance);
   if (!form.recipientValid) return blocked(LABELS.recipient);
   return null;
 }
@@ -30,6 +31,7 @@ const STEP_ACTIONS: Record<ExecutionState["step"], TransferAction> = {
   quoting: blocked(LABELS.quoting),
   quoted: { kind: "sign", label: LABELS.sign },
   signing: blocked(LABELS.signing),
+  uncertain: { kind: "reset", label: LABELS.checked },
   submitted: { kind: "reset", label: LABELS.again },
 };
 
@@ -51,7 +53,7 @@ export function resolveAction({
   execution,
   quoteExpired,
 }: ActionContext): TransferAction {
-  if (execution.step === "submitted") return STEP_ACTIONS.submitted;
+  if (execution.step === "submitted" || execution.step === "uncertain") return STEP_ACTIONS[execution.step];
   const block = readinessBlock(route, direction, connected, form);
   if (block) return block;
   if (execution.step === "quoted" && quoteExpired) return { kind: "quote", label: LABELS.refreshQuote };

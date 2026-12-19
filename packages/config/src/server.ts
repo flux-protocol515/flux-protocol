@@ -25,7 +25,7 @@ const supabaseSchema = z.object({
 const evmAddressField = z.string().regex(/^0x[0-9a-fA-F]{40}$/, "Must be an EVM address");
 
 // Chain access. The cctp-path provider is registered only when the Sui RPC, the parent-chain
-// RPC and the forwarder factory address are all set.
+// RPC, the forwarder factory address and the keeper fee recipient are all set.
 const chainSchema = z.object({
   SUI_RPC_URL: optionalUrlField,
   RH_RPC_URL: optionalUrlField,
@@ -33,6 +33,8 @@ const chainSchema = z.object({
   PARENT_CHAIN_RPC_URL: optionalUrlField,
   FORWARDER_FACTORY_ADDRESS: optionalField(evmAddressField),
   REVERSE_FORWARDER_FACTORY_ADDRESS: optionalField(evmAddressField),
+  // Parent-chain address that receives the keeper fee, normally the keeper's own address.
+  KEEPER_FEE_RECIPIENT: optionalField(evmAddressField),
 });
 
 export const apiEnvSchema = baseSchema.extend({
@@ -42,6 +44,8 @@ export const apiEnvSchema = baseSchema.extend({
   API_HOST: z.string().default("0.0.0.0"),
   API_CORS_ORIGINS: csvListField,
   API_RATE_LIMIT_PER_MINUTE: positiveIntField.default(60),
+  // Admin kill-switch bearer token (optional; admin endpoints stay closed when unset).
+  ADMIN_API_KEY: optionalField(z.string().min(20)),
 });
 
 export const indexerEnvSchema = baseSchema.extend({
@@ -50,6 +54,10 @@ export const indexerEnvSchema = baseSchema.extend({
   INDEXER_POLL_INTERVAL_MS: positiveIntField.default(15_000),
   // Hot wallet that pays parent-chain gas for receiveMessage and forward. It never holds user funds.
   KEEPER_PRIVATE_KEY: optionalField(z.string().regex(/^0x[0-9a-fA-F]{64}$/, "Must be a 32-byte hex key")),
+  // Sui hot wallet that pays gas to mint Robinhood to Sui transfers. It never holds user funds.
+  KEEPER_SUI_PRIVATE_KEY: optionalField(
+    z.string().regex(/^suiprivkey1[0-9a-z]+$/, "Must be a suiprivkey1... key"),
+  ),
 });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

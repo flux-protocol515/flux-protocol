@@ -11,8 +11,19 @@ export function ChainBadge({ chainId }: { chainId: ChainId }) {
   const chain = CHAINS.find((item) => item.id === chainId);
   return (
     <span className={styles.chain}>
-      <Image className={styles.mark} src={CHAIN_MARKS[chainId]} width={36} height={36} alt="" unoptimized />
+      <ChainLogo chainId={chainId} size={36} />
       {chain?.name ?? chainId}
     </span>
+  );
+}
+
+export function chainIdByName(name: string): ChainId | undefined {
+  const lower = name.toLowerCase();
+  return CHAINS.find((item) => item.name.toLowerCase() === lower)?.id;
+}
+
+export function ChainLogo({ chainId, size }: { chainId: ChainId; size: number }) {
+  return (
+    <Image className={styles.mark} src={CHAIN_MARKS[chainId]} width={size} height={size} alt="" unoptimized />
   );
 }

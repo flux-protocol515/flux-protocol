@@ -12,6 +12,9 @@ import {ISwapRouter} from "./interfaces/ISwapRouter.sol";
 /// for at least the minimum output fixed at deployment. If nobody forwards before `refundAfter`,
 /// anyone may return the USDC to the fixed refund address. There is no owner and no other way
 /// to move funds. Once forwarded, a PATH send cannot be reversed.
+///
+/// The fee goes to an address fixed in the terms, not to the caller. Paying the caller would let
+/// bots copy the keeper's transaction and take the fee after FLUX already paid for the mint.
 contract UsdgForwarder {
     /// PATH feature bit: Paxos submits the mint and deducts its flat fee from the delivered USDG.
     uint64 private constant AUTO_DELIVERY = 1;
@@ -26,11 +29,14 @@ contract UsdgForwarder {
     address public immutable refundRecipient;
     uint256 public immutable refundAfter;
     uint256 public immutable minOutput;
+    uint256 public immutable keeperFee;
+    address public immutable feeRecipient;
 
     event Forwarded(uint256 usdcIn, uint256 usdgOut, address indexed recipient);
     event Refunded(uint256 amount, address indexed refundRecipient);
 
     error NothingToMove();
+    error FeeExceedsAmount();
     error RefundNotOpen();
     error TokenCallFailed();
 
@@ -45,18 +51,22 @@ contract UsdgForwarder {
         refundRecipient = t.refundRecipient;
         refundAfter = t.refundAfter;
         minOutput = t.minOutput;
+        keeperFee = t.keeperFee;
+        feeRecipient = t.feeRecipient;
     }
 
-    /// @notice Swaps the whole USDC balance to USDG and sends it to `recipient` on Robinhood Chain.
+    /// @notice Pays the fixed keeper fee, swaps the rest of the USDC to USDG and sends it to `recipient` on Robinhood Chain.
     function forward() external {
         uint256 amount = usdc.balanceOf(address(this));
         if (amount == 0) revert NothingToMove();
-        uint256 received = _swap(amount);
+        if (keeperFee >= amount) revert FeeExceedsAmount();
+        if (keeperFee > 0 && !usdc.transfer(feeRecipient, keeperFee)) revert TokenCallFailed();
+        uint256 received = _swap(amount - keeperFee);
         path.sendTo(address(usdg), received, pathChainId, bytes32(uint256(uint160(recipient))), AUTO_DELIVERY);
         emit Forwarded(amount, received, recipient);
     }
 
-    /// @notice Returns the USDC balance to `refundRecipient` once the refund window opens.
+    /// @notice Returns the full USDC balance, without any fee, to `refundRecipient` once the refund window opens.
     function refund() external {
         if (block.timestamp < refundAfter) revert RefundNotOpen();
         uint256 amount = usdc.balanceOf(address(this));

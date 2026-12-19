@@ -6,6 +6,7 @@ const PATHS = {
   arrowRight: "M5 12h14M13 6l6 6-6 6",
   arrowLeft: "M19 12H5M11 6l-6 6 6 6",
   arrowDown: "M12 5v14M6 13l6 6 6-6",
+  swap: "m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3",
   plus: "M12 5v14M5 12h14",
   minus: "M5 12h14",
   close: "M6 6l12 12M18 6L6 18",
@@ -25,6 +26,8 @@ const PATHS = {
   chart: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
   inbox: "M3 13h5l1.5 3h5l1.5-3h5M5.5 5h13L21 13v6H3v-6l2.5-8z",
   lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  x: "M4 4h3.5l12.5 16h-3.5L4 4zm12.5 0L4 20",
+  copy: "M9 9h11v11H9zM4 15V4h11",
 } as const;
 
 export type IconName = keyof typeof PATHS;

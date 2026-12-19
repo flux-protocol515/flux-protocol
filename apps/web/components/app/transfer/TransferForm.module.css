@@ -45,3 +45,47 @@
   border-color: var(--color-text);
   color: var(--color-text);
 }
+.balanceRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+.balanceText {
+  font-family: var(--font-primary);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.presets {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.presetBtn {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-family: var(--font-primary);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  cursor: pointer;
+  transition: border-color var(--duration-fast), color var(--duration-fast);
+}
+.presetBtn:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.presetActive {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.presetBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.readonlyControl {
+  background: var(--color-bg);
+}

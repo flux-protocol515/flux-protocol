@@ -12,7 +12,7 @@ const sans = IBM_Plex_Sans({ weight: ["400", "500"], subsets: ["latin"], variabl
 
 export const metadata: Metadata = {
   title: "FLUX Protocol — Liquidity Beyond Chains",
-  description: "Sui-powered cross-chain liquidity routing and execution for Robinhood Chain.",
+  description: "Move USDC on Sui to USDG on Robinhood Chain, and back, from your own wallet.",
 };
 
 const FONT_VARIABLES = [mono.variable, display.variable, sans.variable].join(" ");

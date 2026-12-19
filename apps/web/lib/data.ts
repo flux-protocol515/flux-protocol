@@ -1,3 +1,4 @@
+import type { FaqItem } from "@/components/ui/FaqList";
 import landing from "@/data/landing.json";
 
 // Typed access to the JSON files in /data. Swap these imports for API calls
@@ -12,7 +13,6 @@ export type Network = {
   assets: string[];
   details: DetailRow[];
 };
-export type FaqItem = { question: string; answer: string };
 
 export type LandingData = {
   stats: Stat[];

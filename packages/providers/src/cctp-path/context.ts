@@ -9,8 +9,12 @@ export type CctpPathConfig = {
   sui: SuiGrpcClient;
   /** Client for the Robinhood parent chain (Sepolia on testnet, Ethereum on mainnet). */
   parentChain: ParentChainClient;
+  /** Robinhood Chain, where reverse transfers start. */
+  robinhood: PublicClient;
   forwarderFactory: Address;
   reverseForwarderFactory?: Address;
+  /** Receives the keeper fee on the parent chain, normally the keeper's own address. */
+  feeRecipient: Address;
   now?: () => Date;
 };
 

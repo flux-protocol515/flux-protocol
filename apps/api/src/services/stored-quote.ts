@@ -17,6 +17,7 @@ const routeQuoteSchema = z.object({
   expectedOutput: z.string(),
   minimumOutput: z.string().optional(),
   estimatedFee: z.string().optional(),
+  fees: z.array(z.object({ type: z.enum(["network", "delivery"]), amount: z.string() })).optional(),
   estimatedDurationSeconds: z.number().optional(),
   priceImpactBps: z.number().optional(),
   expiresAt: z.string().optional(),

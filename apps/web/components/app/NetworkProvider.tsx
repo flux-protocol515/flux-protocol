@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Network } from "@flux/domain";
+import type { ChainId, Network } from "@flux/domain";
 import { isNetworkAvailable, setActiveNetwork } from "@/lib/network";
 import { publicEnv } from "@/lib/public-env";
 
@@ -9,6 +9,9 @@ const STORAGE_KEY = "flux:network";
 type NetworkContextValue = {
   network: Network;
   setNetwork: (network: Network) => void;
+  sourceChain: ChainId;
+  setSourceChain: (chain: ChainId) => void;
+  selectInitialSource: (chain: ChainId) => void;
 };
 
 const NetworkContext = createContext<NetworkContextValue | null>(null);
@@ -28,7 +31,13 @@ function readInitialNetwork(): Network {
 
 /** Provides active network state (Testnet / Mainnet) and syncs API + explorer config. */
 export function NetworkProvider({ children }: { children: ReactNode }) {
-  const [network, setNetworkState] = useState<Network>(readInitialNetwork);
+  const [{ network, sourceChain }, setSelection] = useState<{
+    network: Network;
+    sourceChain: ChainId | null;
+  }>(() => ({
+    network: readInitialNetwork(),
+    sourceChain: null,
+  }));
 
   useEffect(() => {
     setActiveNetwork(network);
@@ -39,10 +48,29 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
     if (!isNetworkAvailable(next)) return;
     setActiveNetwork(next);
     window.localStorage.setItem(STORAGE_KEY, next);
-    setNetworkState(next);
+    setSelection((current) => (current.network === next ? current : { network: next, sourceChain: null }));
   }, []);
 
-  return <NetworkContext.Provider value={{ network, setNetwork }}>{children}</NetworkContext.Provider>;
+  const setSourceChain = useCallback((chain: ChainId) => {
+    setSelection((current) => ({ ...current, sourceChain: chain }));
+  }, []);
+
+  const selectInitialSource = useCallback(
+    (chain: ChainId) => {
+      setSelection((current) =>
+        current.network !== network || current.sourceChain ? current : { ...current, sourceChain: chain },
+      );
+    },
+    [network],
+  );
+
+  return (
+    <NetworkContext.Provider
+      value={{ network, setNetwork, sourceChain: sourceChain ?? "sui", setSourceChain, selectInitialSource }}
+    >
+      {children}
+    </NetworkContext.Provider>
+  );
 }
 
 export function useNetwork(): NetworkContextValue {

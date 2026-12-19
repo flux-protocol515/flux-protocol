@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useWalletConnection } from "@mysten/dapp-kit-react";
+import { useAccount } from "wagmi";
 import type { TransactionView } from "@flux/domain";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
@@ -33,8 +34,8 @@ function ActivityRow({ transaction }: { transaction: TransactionView }) {
   );
 }
 
-function ActivityBody({ sender }: { sender: string | undefined }) {
-  const activity = useActivity(sender);
+function ActivityBody({ senders }: { senders: readonly string[] }) {
+  const activity = useActivity(senders);
   if (activity.status === "disconnected")
     return <EmptyState title={ACTIVITY.connectTitle} description={ACTIVITY.connectDescription} />;
   if (activity.status === "failed") return <Notice tone="danger" title={ACTIVITY.loadError} />;
@@ -60,12 +61,14 @@ function ActivityBody({ sender }: { sender: string | undefined }) {
   );
 }
 
-/** Transfer history of the connected Sui wallet with live status. */
+/** Transfer history across connected Sui and EVM wallets with live status. */
 export function ActivityList() {
-  const connection = useWalletConnection();
+  const sui = useWalletConnection();
+  const evm = useAccount();
+  const senders = [sui.account?.address, evm.address].filter((addr): addr is string => Boolean(addr));
   return (
     <Panel eyebrow="History" title="Your transfers">
-      <ActivityBody sender={connection.account?.address} />
+      <ActivityBody key={senders.join(",")} senders={senders} />
     </Panel>
   );
 }

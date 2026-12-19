@@ -4,7 +4,7 @@ import { publicEnv } from "./public-env";
 export type NetworkConfig = {
   network: Network;
   apiUrl: string;
-  suiExplorerUrl?: string;
+  suiExplorerUrl: string;
   rhExplorerUrl: string;
 };
 
@@ -37,7 +37,10 @@ export function getNetworkConfig(network: Network): NetworkConfig {
   return {
     network,
     apiUrl: resolveApiUrl(network) ?? publicEnv.NEXT_PUBLIC_API_URL,
-    suiExplorerUrl: SUI_EXPLORER_OVERRIDES[network] ?? fallback?.NEXT_PUBLIC_SUI_EXPLORER_URL,
+    suiExplorerUrl:
+      SUI_EXPLORER_OVERRIDES[network] ??
+      fallback?.NEXT_PUBLIC_SUI_EXPLORER_URL ??
+      `https://suiscan.xyz/${network}`,
     rhExplorerUrl:
       RH_EXPLORER_OVERRIDES[network] ??
       fallback?.NEXT_PUBLIC_RH_EXPLORER_URL ??

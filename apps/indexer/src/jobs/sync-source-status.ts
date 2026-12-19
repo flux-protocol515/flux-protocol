@@ -23,7 +23,22 @@ async function advance(transactions: TransactionsRepository, row: TransactionRow
   }
 }
 
-/** A digest the provider never sees is failed after SOURCE_TIMEOUT_MS. */
+/**
+ * Closes a source transaction that failed or was never seen. An EVM wallet can replace a pending
+ * transaction, so a missing 0x hash may still have burned funds: a person checks that case.
+ */
+async function closeSource(transactions: TransactionsRepository, row: TransactionRow, errorCode: string) {
+  const replaceable = errorCode === "SOURCE_NOT_FOUND" && row.source_tx_hash?.startsWith("0x");
+  const unsure = replaceable || row.status !== "SOURCE_SUBMITTED";
+  await transactions.transition({
+    id: row.id,
+    from: row.status,
+    to: unsure ? "MANUAL_REVIEW" : "SOURCE_FAILED",
+    payload: { errorCode },
+  });
+}
+
+/** A digest the provider never sees is closed after SOURCE_TIMEOUT_MS. */
 const isLost = (row: TransactionRow, status: TransactionStatus) =>
   row.status === "SOURCE_SUBMITTED" &&
   status === "SOURCE_SUBMITTED" &&
@@ -40,16 +55,9 @@ export function syncSourceStatusJob(transactions: TransactionsRepository, provid
       const adapter = providers.get(row.provider_id);
       if (!adapter || !row.source_tx_hash) return;
       const { status } = await adapter.getTransactionStatus(row.source_tx_hash);
-      if (isLost(row, status)) {
-        await transactions.transition({
-          id: row.id,
-          from: "SOURCE_SUBMITTED",
-          to: "SOURCE_FAILED",
-          payload: { errorCode: "SOURCE_NOT_FOUND" },
-        });
-        return;
-      }
-      await advance(transactions, row, status);
+      if (isLost(row, status)) await closeSource(transactions, row, "SOURCE_NOT_FOUND");
+      else if (status === "SOURCE_FAILED") await closeSource(transactions, row, "SOURCE_REVERTED");
+      else await advance(transactions, row, status);
     },
   });
 }
