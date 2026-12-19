@@ -57,7 +57,6 @@ export function TradingViewChart({ listing }: { listing: string }) {
       <div className={styles.frame}>
         <div ref={frame} className="tradingview-widget-container" />
       </div>
-      <p className={styles.credit}>{STOCK_CHART.credit(listing)}</p>
     </div>
   );
 }

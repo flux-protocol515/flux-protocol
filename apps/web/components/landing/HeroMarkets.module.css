@@ -1,14 +1,49 @@
 .markets {
   grid-column: 1 / -1;
-  display: grid;
-  gap: var(--space-3);
   min-width: 0;
 }
-.title {
-  font-family: var(--font-primary);
-  font-size: var(--text-sm);
-  font-weight: 400;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
+.marquee {
+  overflow: hidden;
+  width: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+.track {
+  display: flex;
+  width: max-content;
+  animation: hero-marquee 42s linear infinite;
+}
+.marquee:hover .track,
+.marquee:focus-within .track {
+  animation-play-state: paused;
+}
+.group {
+  display: flex;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 0;
+  margin: 0;
+  list-style: none;
+}
+.item {
+  flex: none;
+  width: 10.5rem;
+}
+@keyframes hero-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .track {
+    animation: none;
+  }
+  .group[aria-hidden="true"] {
+    display: none;
+  }
 }

@@ -1,7 +1,7 @@
 "use client";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { MarketCardLink, MarketCardList } from "@/components/stocks/MarketCard";
+import { MarketCardLink } from "@/components/stocks/MarketCard";
 import { api } from "@/lib/api";
 import { STOCK_MARKET } from "@/lib/content/stocks";
 import styles from "./HeroMarkets.module.css";
@@ -19,22 +19,30 @@ function Markets() {
   // The landing page stays complete without this strip, so it only appears once there are prices.
   if (!priced?.length) return null;
   return (
-    <section className={styles.markets} aria-labelledby="hero-markets">
-      <h2 id="hero-markets" className={styles.title}>
-        {STOCK_MARKET.title}
-      </h2>
-      <MarketCardList layout="row">
-        {priced.map((stock) => (
-          <li key={stock.id}>
-            <MarketCardLink stock={stock} />
-          </li>
-        ))}
-      </MarketCardList>
+    <section className={styles.markets} aria-label={STOCK_MARKET.title}>
+      <div className={styles.marquee}>
+        <div className={styles.track}>
+          <ul className={styles.group}>
+            {priced.map((stock) => (
+              <li key={stock.id} className={styles.item}>
+                <MarketCardLink stock={stock} />
+              </li>
+            ))}
+          </ul>
+          <ul className={styles.group} aria-hidden="true">
+            {priced.map((stock) => (
+              <li key={`${stock.id}-dup`} className={styles.item}>
+                <MarketCardLink stock={stock} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }
 
-/** Live stock prices at the bottom of the hero. */
+/** Live stock prices running as an infinite marquee at the bottom of the hero. */
 export function HeroMarkets() {
   const [client] = useState(() => new QueryClient());
   return (

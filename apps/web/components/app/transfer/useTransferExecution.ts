@@ -1,10 +1,9 @@
 "use client";
 import { useCallback, useState } from "react";
 import { useDAppKit } from "@mysten/dapp-kit-react";
-import { useAccount, usePublicClient, useSendTransaction, useSignTypedData, useSwitchChain } from "wagmi";
+import { useSendTransaction, useSwitchChain } from "wagmi";
 import type { ChainId, QuoteView } from "@flux/domain";
 import { api, ApiRequestError, type QuoteInput, type StockQuoteInput } from "@/lib/api";
-import type { EvmSigner } from "@/lib/evm";
 import { TRANSFER } from "@/lib/content/app";
 import { STOCKS } from "@/lib/content/stocks";
 import { isUserRejection, TransferError, UncertainSubmissionError } from "@/lib/transfer-errors";
@@ -81,7 +80,8 @@ async function executeQuote(wallets: SourceWallets, quote: QuoteView): Promise<E
 async function fetchStockSellQuote(input: StockQuoteInput): Promise<ExecutionState> {
   try {
     const quote = await api.requestStockSellQuote(input);
-    return quote.sourceAsset === input.stock.tokenAddress && quote.inputAmount === input.amount
+    return quote.sourceAsset.toLowerCase() === input.stock.tokenAddress.toLowerCase() &&
+      quote.inputAmount === input.amount
       ? { step: "quoted", quote }
       : { step: "failed", message: TRANSFER.quoteMismatch };
   } catch (error) {
@@ -92,11 +92,8 @@ async function fetchStockSellQuote(input: StockQuoteInput): Promise<ExecutionSta
 /** Quote, sign and submit using Sui wallet or RainbowKit/wagmi EVM wallet. */
 export function useTransferExecution() {
   const sui = useDAppKit();
-  const { address: evmOwner } = useAccount();
-  const publicClient = usePublicClient();
   const { switchChainAsync } = useSwitchChain();
   const { sendTransactionAsync } = useSendTransaction();
-  const { signTypedDataAsync } = useSignTypedData();
   const [state, setState] = useState<ExecutionState>({ step: "idle" });
   const reset = useCallback(() => setState({ step: "idle" }), []);
   /** Form edits drop the quote, but not the warning that a transfer may already be on its way. */
@@ -113,14 +110,8 @@ export function useTransferExecution() {
   async function sign(quote: QuoteView) {
     setState({ step: "signing", quote });
     const evm = {
-      owner: evmOwner,
       switchChain: async (chainId: number) => void (await switchChainAsync({ chainId })),
       sendTransaction: sendTransactionAsync,
-      readContract: publicClient
-        ? (params: Parameters<NonNullable<EvmSigner["readContract"]>>[0]) =>
-            publicClient.readContract(params) as Promise<string | bigint>
-        : undefined,
-      signTypedData: signTypedDataAsync,
     };
     setState(await executeQuote({ sui, evm }, quote));
   }

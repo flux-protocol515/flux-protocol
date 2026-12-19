@@ -77,6 +77,9 @@ function TransferEndpoints({
   canFlip,
   onFlip,
 }: EndpointsProps) {
+  const sui = useWalletConnection();
+  const evm = useAccount();
+  const connectedRecipient = destinationChain === "sui" ? sui.account?.address : evm.address;
   return (
     <>
       <TransferEndpoint label="From" chainId={sourceChain} asset={sourceSymbol}>
@@ -111,6 +114,11 @@ function TransferEndpoints({
           onChange={form.setRecipient}
           destinationChain={destinationChain}
         />
+        {connectedRecipient && form.recipient !== connectedRecipient && (
+          <Button variant="secondary" onClick={() => form.setRecipient(connectedRecipient)}>
+            Use my connected wallet
+          </Button>
+        )}
       </TransferEndpoint>
     </>
   );

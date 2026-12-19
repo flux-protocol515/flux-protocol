@@ -37,7 +37,7 @@ export function toQuoteView(id: string, quote: RouteQuote, labels: RouteLabel[] 
   };
 }
 
-export function toTransactionView(row: TransactionRow): TransactionView {
+export function toTransactionView(row: TransactionRow, sourceAsset: string | null = null): TransactionView {
   return {
     id: row.id,
     quoteId: row.quote_id,
@@ -48,6 +48,7 @@ export function toTransactionView(row: TransactionRow): TransactionView {
     sourceTxHash: row.source_tx_hash,
     destinationTxHash: row.destination_tx_hash,
     errorCode: row.error_code,
+    sourceAsset,
     destinationAsset: row.destination_asset,
     settledAsset: row.settled_asset,
     settledAmount: row.settled_amount,

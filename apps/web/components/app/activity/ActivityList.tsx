@@ -11,7 +11,7 @@ import { Panel } from "@/components/ui/Panel";
 import { ACTIVITY } from "@/lib/content/app";
 import { ACTIVITY_HREF, APP_HOME } from "@/lib/content/navigation";
 import { shortAddress } from "@/lib/sui";
-import { isStockPurchase, statusView } from "@/lib/purchase-status";
+import { isStockPurchase, isStockSale, statusView, transactionKind } from "@/lib/purchase-status";
 import { useNetwork } from "../NetworkProvider";
 import { StockLogo } from "@/components/stocks/StockLogo";
 import { useStock } from "../stocks/useStocks";
@@ -23,17 +23,25 @@ const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", tim
 function ActivityRow({ transaction }: { transaction: TransactionView }) {
   const { network } = useNetwork();
   const isPurchase = isStockPurchase(transaction, network);
-  const stock = useStock(isPurchase ? transaction.destinationAsset : null);
+  const isSale = isStockSale(transaction, network);
+  const stockAddress = isPurchase ? transaction.destinationAsset : isSale ? (transaction.sourceAsset ?? null) : null;
+  const stock = useStock(stockAddress);
+  const kind = transactionKind(transaction, network);
   const view = statusView(transaction, network);
   return (
     <li>
       <Link className={styles.row} href={`${ACTIVITY_HREF}/${transaction.id}`}>
         {stock && <StockLogo stock={stock} />}
         <div className={styles.main}>
-          <span className={styles.recipient}>
-            {stock ? `${stock.symbol} to ` : "To "}
-            {shortAddress(transaction.recipient)}
-          </span>
+          <div className={styles.titleLine}>
+            <Badge tone={kind.tone} dot={false}>
+              {kind.label}
+            </Badge>
+            <span className={styles.recipient}>
+              {stock ? `${stock.symbol} to ` : "To "}
+              {shortAddress(transaction.recipient)}
+            </span>
+          </div>
           <time className={styles.time} dateTime={transaction.createdAt}>
             {dateFormat.format(new Date(transaction.createdAt))}
           </time>

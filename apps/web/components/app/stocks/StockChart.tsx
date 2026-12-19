@@ -34,7 +34,6 @@ export function StockChart({ stock }: { stock: StockView }) {
         )}
       </header>
       {listing ? <TradingViewChart listing={listing} /> : <p className={styles.note}>{STOCK_CHART.empty}</p>}
-      {listing && <p className={styles.note}>{STOCK_CHART.note}</p>}
     </Panel>
   );
 }

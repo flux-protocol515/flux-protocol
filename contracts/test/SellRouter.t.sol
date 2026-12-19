@@ -67,15 +67,15 @@ contract MockPathMessenger is IPathMessenger {
     function sendTo(
         address token,
         uint256 amount,
-        uint32 destinationChainId,
-        bytes32 recipient,
-        uint256
+        uint16 destinationChainId,
+        bytes32 destinationAddress,
+        uint64
     ) external {
         MockPermitToken(token).transferFrom(msg.sender, address(this), amount);
         lastToken = token;
         lastAmount = amount;
         lastDestChain = destinationChainId;
-        lastRecipient = recipient;
+        lastRecipient = destinationAddress;
     }
 }
 

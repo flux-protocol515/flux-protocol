@@ -3,10 +3,18 @@ import { cx } from "@/lib/cx";
 import type { Tone } from "./tone";
 import styles from "./Badge.module.css";
 
-export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
+export function Badge({
+  tone = "neutral",
+  dot = true,
+  children,
+}: {
+  tone?: Tone;
+  dot?: boolean;
+  children: ReactNode;
+}) {
   return (
     <span className={cx(styles.badge, styles[tone])}>
-      <span className={styles.dot} aria-hidden />
+      {dot && <span className={styles.dot} aria-hidden />}
       {children}
     </span>
   );

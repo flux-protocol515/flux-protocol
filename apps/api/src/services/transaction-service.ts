@@ -155,8 +155,14 @@ async function getTransaction(
 ): Promise<{ transaction: TransactionView; events: TransactionEventView[] }> {
   const row = await deps.transactions.findById(id);
   if (!row) throw notFound("Transaction");
-  const events = await deps.events.listByTransaction(id);
-  return { transaction: toTransactionView(row), events: events.map(toEventView) };
+  const [events, quote] = await Promise.all([
+    deps.events.listByTransaction(id),
+    deps.quotes.findById(row.quote_id),
+  ]);
+  return {
+    transaction: toTransactionView(row, quote?.source_asset ?? null),
+    events: events.map(toEventView),
+  };
 }
 
 export function createTransactionService(deps: TransactionServiceDeps) {
@@ -166,7 +172,8 @@ export function createTransactionService(deps: TransactionServiceDeps) {
     submitSource: (id: string, sourceTxHash: string) => submitSource(deps, id, sourceTxHash),
     async listBySender(sender: string, limit: number): Promise<TransactionView[]> {
       const rows = await deps.transactions.listBySender(sender, limit);
-      return rows.map(toTransactionView);
+      const sourceAssets = await deps.quotes.findSourceAssets?.(rows.map((r) => r.quote_id));
+      return rows.map((row) => toTransactionView(row, sourceAssets?.get(row.quote_id) ?? null));
     },
   };
 }

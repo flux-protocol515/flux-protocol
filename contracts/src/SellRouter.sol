@@ -22,9 +22,9 @@ interface IPathMessenger {
     function sendTo(
         address token,
         uint256 amount,
-        uint32 destinationChainId,
-        bytes32 recipient,
-        uint256 fee
+        uint16 destinationChainId,
+        bytes32 destinationAddress,
+        uint64 features
     ) external;
 }
 
@@ -104,7 +104,7 @@ contract SellRouter {
             })
         );
         if (!usdg.approve(address(pathMessenger), usdgOut)) revert TokenCallFailed();
-        pathMessenger.sendTo(address(usdg), usdgOut, destinationChainId, forwarder, 0);
+        pathMessenger.sendTo(address(usdg), usdgOut, uint16(destinationChainId), forwarder, 0);
         emit SoldAndBridged(msg.sender, stock, stockAmount, usdgOut, forwarder);
     }
 }

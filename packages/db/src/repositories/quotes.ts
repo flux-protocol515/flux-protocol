@@ -13,6 +13,11 @@ export function createQuotesRepository(db: DbClient) {
     async findById(id: string): Promise<QuoteRow | null> {
       return unwrapMaybe(await db.from("quotes").select("*").eq("id", id).maybeSingle());
     },
+    async findSourceAssets(ids: readonly string[]): Promise<Map<string, string>> {
+      if (ids.length === 0) return new Map();
+      const rows = unwrap(await db.from("quotes").select("id, source_asset").in("id", [...new Set(ids)]));
+      return new Map(rows.map((row) => [row.id, row.source_asset]));
+    },
   };
 }
 

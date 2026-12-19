@@ -40,6 +40,8 @@ export type TransactionView = {
   sourceTxHash: string | null;
   destinationTxHash: string | null;
   errorCode: string | null;
+  /** What the user sent, when known from the quote. */
+  sourceAsset?: string | null;
   /** What the user asked for. Null on transfers from before it was recorded. */
   destinationAsset: string | null;
   /** What arrived, when it can differ from the quote: the stock, or USDG if the purchase failed. */
