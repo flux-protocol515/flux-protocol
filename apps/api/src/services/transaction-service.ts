@@ -84,6 +84,7 @@ async function insertTransaction(deps: TransactionServiceDeps, quote: QuoteRow, 
     idempotency_key: idempotencyKey,
     sender: quote.sender,
     recipient: quote.recipient,
+    destination_asset: quote.destination_asset,
   });
 }
 

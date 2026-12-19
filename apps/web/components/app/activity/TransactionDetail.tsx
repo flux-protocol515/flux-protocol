@@ -6,9 +6,13 @@ import { Panel } from "@/components/ui/Panel";
 import { StepList } from "@/components/ui/StepList";
 import { SummaryList, type SummaryItem } from "@/components/ui/SummaryList";
 import { TRANSACTION_DETAIL, TRANSFER_GUIDE } from "@/lib/content/app";
+import { isStockPurchase, statusView } from "@/lib/purchase-status";
+import { PURCHASE_STEP, STOCKS } from "@/lib/content/stocks";
 import { ACTIVITY_HREF } from "@/lib/content/navigation";
 import { shortAddress } from "@/lib/sui";
 import { STATUS_HELP, TRANSFER_STATUS_VIEW } from "@/lib/transfer-status";
+import { useNetwork } from "../NetworkProvider";
+import { SettledAmount } from "../stocks/SettledAmount";
 import { TransactionHashLink } from "../TransactionHashLink";
 import { useTransactionDetail } from "./useTransactionDetail";
 import styles from "./TransactionDetail.module.css";
@@ -40,6 +44,9 @@ function detailItems(transaction: TransactionView): SummaryItem[] {
       ) : undefined,
       placeholder: pending,
     },
+    ...(transaction.settledAsset
+      ? [{ label: STOCKS.received, value: <SettledAmount transaction={transaction} /> }]
+      : []),
     { label: "Started", value: formatDate(transaction.createdAt) },
     { label: "Last update", value: formatDate(transaction.updatedAt) },
   ];
@@ -54,13 +61,17 @@ const SUPPORT_STATUSES = new Set([
 ]);
 
 function Overview({ transaction }: { transaction: TransactionView }) {
-  const view = TRANSFER_STATUS_VIEW[transaction.status];
+  const { network } = useNetwork();
+  const view = statusView(transaction, network);
+  const steps = isStockPurchase(transaction, network)
+    ? [...TRANSFER_GUIDE.steps.slice(0, -1), PURCHASE_STEP]
+    : TRANSFER_GUIDE.steps;
   const help = STATUS_HELP[transaction.status];
   const needsSupport = SUPPORT_STATUSES.has(transaction.status);
   return (
     <Panel eyebrow={TRANSACTION_DETAIL.eyebrow} title={view.label}>
       <div className={styles.body}>
-        <StepList steps={TRANSFER_GUIDE.steps} current={view.stage} />
+        <StepList steps={steps} current={view.stage} />
         {help && <Notice tone={view.tone} title={help} />}
         {needsSupport && (
           <Notice tone="info" title={`${TRANSACTION_DETAIL.supportLabel}: ${transaction.id}`}>

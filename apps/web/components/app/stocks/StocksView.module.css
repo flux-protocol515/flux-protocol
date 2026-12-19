@@ -1,0 +1,25 @@
+.view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+/* Wide screens keep the form beside the chart and the holdings. Small ones put it right after the chart. */
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: var(--space-5);
+}
+.purchase {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+@media (max-width: 1000px) {
+  .desk {
+    grid-template: none / minmax(0, 1fr);
+  }
+  .purchase {
+    grid-area: auto;
+  }
+}

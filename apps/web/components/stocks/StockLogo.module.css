@@ -1,0 +1,13 @@
+.logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-strong);
+  object-fit: cover;
+  font-family: var(--font-primary);
+  color: var(--color-text-muted);
+}

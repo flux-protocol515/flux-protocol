@@ -25,7 +25,7 @@ function readinessBlock(
   return null;
 }
 
-const STEP_ACTIONS: Record<ExecutionState["step"], TransferAction> = {
+export const STEP_ACTIONS: Record<ExecutionState["step"], TransferAction> = {
   idle: { kind: "quote", label: LABELS.quote },
   failed: { kind: "quote", label: LABELS.quote },
   quoting: blocked(LABELS.quoting),

@@ -29,6 +29,8 @@ export type RouteQuote = {
   fees?: RouteFee[];
   estimatedDurationSeconds?: number;
   priceImpactBps?: number;
+  /** USD reference price per whole stock share (Chainlink or 30m pool TWAP), when quoting a stock. */
+  referencePriceUsd?: string;
   expiresAt?: string;
   routeSteps: RouteStep[];
   executionPayload: unknown;

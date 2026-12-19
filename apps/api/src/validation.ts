@@ -33,6 +33,44 @@ export const quoteRequestSchema = z
     path: ["recipient"],
   });
 
+/**
+ * Zero, precompiles, and the two low addresses that the swap router reads as "caller" and "router".
+ * Nobody holds their keys, so anything sent there is lost.
+ */
+const RESERVED_BELOW = 0x10000n;
+
+const isReservedAddress = (value: string) =>
+  isAddressForChain("robinhood", value) && BigInt(value) < RESERVED_BELOW;
+
+export const stockQuoteRequestSchema = z.object({
+  assetId: z.uuid(),
+  amount: baseUnitAmount,
+  sender: z
+    .string()
+    .trim()
+    .refine((value) => isAddressForChain("sui", value), "Sender is not a valid Sui address"),
+  recipient: z
+    .string()
+    .trim()
+    .refine((value) => isAddressForChain("robinhood", value), "Recipient is not a valid EVM address")
+    .refine((value) => !isReservedAddress(value), "Recipient is a reserved address"),
+  slippageBps: z.number().int().min(10).max(500).optional(),
+});
+
+export const stockSellQuoteRequestSchema = z.object({
+  assetId: z.uuid(),
+  amount: baseUnitAmount,
+  sender: z
+    .string()
+    .trim()
+    .refine((value) => isAddressForChain("robinhood", value), "Sender is not a valid EVM address"),
+  recipient: z
+    .string()
+    .trim()
+    .refine((value) => isAddressForChain("sui", value), "Recipient is not a valid Sui address"),
+  slippageBps: z.number().int().min(10).max(500).optional(),
+});
+
 export const idParamsSchema = z.object({ id: z.uuid() });
 
 export const createTransactionSchema = z.object({ quoteId: z.uuid() });

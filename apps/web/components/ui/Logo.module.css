@@ -1,7 +1,7 @@
 .logo {
   display: inline-flex;
-  align-items: center;
-  gap: 0.36em;
+  align-items: baseline;
+  gap: 0.12em;
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.18em;
@@ -14,7 +14,9 @@
   position: static;
   flex: none;
   width: auto;
-  height: 0.95em;
+  /* As tall as the capital letters next to it. */
+  height: 0.7em;
+  height: 1cap;
 }
 /* Letter spacing also adds space after the last letter; this takes it back so the logo centers. */
 .name {

@@ -5,6 +5,102 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      stocks: {
+        Row: {
+          id: string;
+          token_address: string;
+          symbol: string;
+          name: string;
+          decimals: number;
+          ui_multiplier: string;
+          is_token_paused: boolean;
+          pool_fee: number | null;
+          pool_address: string | null;
+          max_order_usdg: string | null;
+          price_feed: string | null;
+          listing: string | null;
+          admin_listing: string | null;
+          logo_source_url: string | null;
+          logo_path: string | null;
+          logo_content_type: string | null;
+          admin_max_order_usdg: string | null;
+          featured_rank: number | null;
+          is_enabled: boolean;
+          synced_at: string;
+          market_price: number | null;
+          market_change_percent: number | null;
+          market_trend: number[] | null;
+          market_at: string | null;
+          market_is_halted: boolean;
+          market_history: number[] | null;
+          market_history_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          token_address: string;
+          symbol: string;
+          name: string;
+          decimals: number;
+          ui_multiplier: string;
+          is_token_paused: boolean;
+          pool_fee?: number | null;
+          pool_address?: string | null;
+          max_order_usdg?: string | null;
+          price_feed?: string | null;
+          listing?: string | null;
+          admin_listing?: string | null;
+          logo_source_url?: string | null;
+          logo_path?: string | null;
+          logo_content_type?: string | null;
+          admin_max_order_usdg?: string | null;
+          featured_rank?: number | null;
+          is_enabled?: boolean;
+          synced_at: string;
+          market_price?: number | null;
+          market_change_percent?: number | null;
+          market_trend?: number[] | null;
+          market_at?: string | null;
+          market_is_halted?: boolean;
+          market_history?: number[] | null;
+          market_history_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          token_address?: string;
+          symbol?: string;
+          name?: string;
+          decimals?: number;
+          ui_multiplier?: string;
+          is_token_paused?: boolean;
+          pool_fee?: number | null;
+          pool_address?: string | null;
+          max_order_usdg?: string | null;
+          price_feed?: string | null;
+          listing?: string | null;
+          admin_listing?: string | null;
+          logo_source_url?: string | null;
+          logo_path?: string | null;
+          logo_content_type?: string | null;
+          admin_max_order_usdg?: string | null;
+          featured_rank?: number | null;
+          is_enabled?: boolean;
+          synced_at?: string;
+          market_price?: number | null;
+          market_change_percent?: number | null;
+          market_trend?: number[] | null;
+          market_at?: string | null;
+          market_is_halted?: boolean;
+          market_history?: number[] | null;
+          market_history_at?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       users: {
         Row: {
           id: string;
@@ -211,6 +307,9 @@ export type Database = {
           destination_tx_hash: string | null;
           status: Database["public"]["Enums"]["tx_status"];
           error_code: string | null;
+          destination_asset: string | null;
+          settled_asset: string | null;
+          settled_amount: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -227,6 +326,9 @@ export type Database = {
           destination_tx_hash?: string | null;
           status?: Database["public"]["Enums"]["tx_status"];
           error_code?: string | null;
+          destination_asset?: string | null;
+          settled_asset?: string | null;
+          settled_amount?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -243,6 +345,9 @@ export type Database = {
           destination_tx_hash?: string | null;
           status?: Database["public"]["Enums"]["tx_status"];
           error_code?: string | null;
+          destination_asset?: string | null;
+          settled_asset?: string | null;
+          settled_amount?: string | null;
           created_at?: string;
           updated_at?: string;
         };

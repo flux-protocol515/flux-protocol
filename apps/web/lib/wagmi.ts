@@ -5,6 +5,9 @@ import { defineChain, http } from "viem";
 import { createConfig, injected } from "wagmi";
 import { publicEnv } from "./public-env";
 
+/** Multicall3 lives at the same address on every chain. Lets many balances share one request. */
+const MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11";
+
 function buildRobinhoodChain(network: Network) {
   const rh = DEPLOYMENTS[network].robinhood;
   return defineChain({
@@ -13,6 +16,7 @@ function buildRobinhoodChain(network: Network) {
     nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
     rpcUrls: { default: { http: [rh.publicRpcUrl] } },
     blockExplorers: { default: { name: "Explorer", url: rh.explorerUrl } },
+    contracts: { multicall3: { address: MULTICALL3 } },
     testnet: network === "testnet",
   });
 }

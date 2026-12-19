@@ -51,7 +51,11 @@ async function collectQuotes(adapters: CrossChainProvider[], request: QuoteReque
   });
 }
 
-async function persistQuote(quotes: QuotesRepository, request: QuoteRequest, quote: RouteQuote) {
+export async function persistQuote(
+  quotes: QuotesRepository,
+  request: Pick<QuoteRequest, "sender" | "recipient">,
+  quote: RouteQuote,
+) {
   const payload = JSON.parse(JSON.stringify(quote)) as Json;
   const row = await quotes.create({
     provider_id: quote.providerId,

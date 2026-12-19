@@ -4,7 +4,8 @@ import type { Network } from "./network";
 // RPC URLs with API keys stay in env files.
 // Sources: docs.robinhood.com/chain/connecting,
 // developers.circle.com/cctp/references/contract-addresses, /stablecoins/usdc-contract-addresses,
-// docs.paxos.com/guides/path/supported-networks, developers.uniswap.org/contracts/v3/reference/deployments.
+// docs.paxos.com/guides/path/supported-networks, developers.uniswap.org/contracts/v3/reference/deployments,
+// docs.chain.link/data-feeds (feed directory). The stock beacon was read from the tokens on chain.
 
 export type EvmAddress = `0x${string}`;
 
@@ -17,6 +18,30 @@ export type RobinhoodDeployment = {
   parentChainId: number;
   /** Global Dollar issued by Paxos on Robinhood Chain. */
   usdg: EvmAddress;
+  /** Null where no stock tokens exist. */
+  stocks: StocksDeployment | null;
+};
+
+/**
+ * Infrastructure around stock tokens. The stocks themselves are never listed in code: they are
+ * discovered from these sources and stored in the database.
+ */
+export type StocksDeployment = {
+  /** Beacon behind every genuine stock token. Copies with the same ticker use another one. */
+  tokenBeacon: EvmAddress;
+  uniswapFactory: EvmAddress;
+  quoterV2: EvmAddress;
+  /** Public token lists, used to find candidate addresses while Robinhood's API is down. */
+  tokenListUrls: readonly string[];
+  priceFeedDirectoryUrl: string;
+  /** Directory of US exchange listings, used to name a stock in price charts. */
+  listingUrls: readonly string[];
+  /** Robinhood's public API: its stock tokens with their logos, and the share prices behind them. */
+  stockTokenApiUrl: string;
+  /** Price history of the pools on this network. */
+  marketDataUrl: string;
+  /** Company logos as `<ticker>.png`, for stocks whose logo Robinhood does not have. */
+  logoBaseUrl: string;
 };
 
 /** Uniswap v3 on the parent chain: the USDC/USDG swap, and the ETH price for the keeper fee. */
@@ -92,6 +117,7 @@ export const DEPLOYMENTS: Record<Network, NetworkDeployment> = {
       publicRpcUrl: "https://rpc.testnet.chain.robinhood.com",
       parentChainId: 11155111,
       usdg: "0x7E955252E15c84f5768B83c41a71F9eba181802F",
+      stocks: null,
     },
     uniswap: {
       quoterV2: "0xEd1f6473345F45b75F8179591dd5bA1888cf2FB3",
@@ -130,6 +156,20 @@ export const DEPLOYMENTS: Record<Network, NetworkDeployment> = {
       publicRpcUrl: "https://rpc.mainnet.chain.robinhood.com",
       parentChainId: 1,
       usdg: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+      stocks: {
+        tokenBeacon: "0xe10b6f6B275de231345c20D14Ab812db62151b00",
+        uniswapFactory: "0x1f7d7550B1b028f7571E69A784071F0205FD2EfA",
+        quoterV2: "0x33e885eD0Ec9bF04EcfB19341582aADCb4c8A9E7",
+        tokenListUrls: ["https://tokens.uniswap.org", "https://tokens.coingecko.com/robinhood/all.json"],
+        priceFeedDirectoryUrl: "https://reference-data-directory.vercel.app/feeds-robinhood-mainnet.json",
+        listingUrls: [
+          "https://www.nasdaqtrader.com/dynamic/SymDir/nasdaqlisted.txt",
+          "https://www.nasdaqtrader.com/dynamic/SymDir/otherlisted.txt",
+        ],
+        stockTokenApiUrl: "https://api.robinhood.com/rhj",
+        marketDataUrl: "https://api.geckoterminal.com/api/v2/networks/robinhood",
+        logoBaseUrl: "https://financialmodelingprep.com/image-stock/",
+      },
     },
     uniswap: {
       quoterV2: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e",

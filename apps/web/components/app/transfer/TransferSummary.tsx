@@ -11,7 +11,7 @@ type TransferSummaryProps = {
   expired?: boolean;
 };
 
-function routeLabel(quote: QuoteView): string {
+export function routeLabel(quote: QuoteView): string {
   const providers = quote.routeSteps.flatMap((step) => (step.provider ? [step.provider] : []));
   return [...new Set(providers)].join(" + ");
 }
@@ -44,7 +44,10 @@ function feeItems(quote: QuoteView | undefined, destination: TransferSummaryProp
   ];
 }
 
-function expiryLabel(remainingSeconds: number | undefined, expired: boolean | undefined): string | undefined {
+export function expiryLabel(
+  remainingSeconds: number | undefined,
+  expired: boolean | undefined,
+): string | undefined {
   if (expired) return "Expired";
   if (remainingSeconds === undefined) return undefined;
   const mins = Math.floor(remainingSeconds / 60);

@@ -6,5 +6,7 @@ export * from "./repositories/assets";
 export * from "./repositories/providers";
 export * from "./repositories/quotes";
 export * from "./repositories/routes";
+export * from "./repositories/stock-logos";
+export * from "./repositories/stocks";
 export * from "./repositories/transaction-events";
 export * from "./repositories/transactions";

@@ -2,7 +2,9 @@ import type { QuotesRepository } from "@flux/db";
 import {
   isReverseExecutionPayload,
   parsePayload,
+  parsePurchase,
   parseReversePayload,
+  type StockPurchase,
   type StoredCctpPathPayload,
   type StoredReversePayload,
 } from "@flux/providers";
@@ -29,4 +31,9 @@ export async function loadReversePayload(
   quoteId: string,
 ): Promise<StoredReversePayload> {
   return parseReversePayload(await readExecutionPayload(quotes, quoteId));
+}
+
+/** The stock purchase that ends this transfer, or null for a plain USDG transfer. */
+export async function loadPurchase(quotes: QuotesRepository, quoteId: string): Promise<StockPurchase | null> {
+  return parsePurchase(await readExecutionPayload(quotes, quoteId));
 }

@@ -1,24 +1,29 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import type { TransactionView } from "@flux/domain";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { SummaryList } from "@/components/ui/SummaryList";
 import { api } from "@/lib/api";
 import { TRANSFER } from "@/lib/content/app";
+import { statusView } from "@/lib/purchase-status";
+import { STOCKS } from "@/lib/content/stocks";
 import { ACTIVITY_HREF } from "@/lib/content/navigation";
 import { STATUS_HELP, TRANSFER_STATUS_VIEW } from "@/lib/transfer-status";
 import { useTransactionDetail } from "../activity/useTransactionDetail";
+import { useNetwork } from "../NetworkProvider";
+import { SettledAmount } from "../stocks/SettledAmount";
 import { TransactionHashLink } from "../TransactionHashLink";
 import type { ExecutionState, SubmittedTransfer } from "./useTransferExecution";
 import styles from "./TransferStatusDialog.module.css";
 
 function TransferSuccessDialog({
   transfer,
-  destinationHash,
+  transaction,
   onClose,
 }: {
   transfer: SubmittedTransfer;
-  destinationHash: string | null;
+  transaction: TransactionView;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -32,19 +37,22 @@ function TransferSuccessDialog({
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId} onClose={onClose}>
       <h2 id={titleId} className={styles.title}>
-        Transfer completed
+        {transaction.settledAsset ? STOCKS.completedTitle : "Transfer completed"}
       </h2>
       <p className={styles.message}>Your funds are confirmed on the destination chain.</p>
       <SummaryList
         items={[
+          ...(transaction.settledAsset
+            ? [{ label: STOCKS.received, value: <SettledAmount transaction={transaction} /> }]
+            : []),
           {
             label: "Source transaction",
             value: <TransactionHashLink chain={transfer.sourceChain} hash={transfer.sourceTxHash} />,
           },
           {
             label: "Destination transaction",
-            value: destinationHash ? (
-              <TransactionHashLink chain={transfer.destinationChain} hash={destinationHash} />
+            value: transaction.destinationTxHash ? (
+              <TransactionHashLink chain={transfer.destinationChain} hash={transaction.destinationTxHash} />
             ) : undefined,
           },
         ]}
@@ -74,7 +82,11 @@ export function SubmittedTransferStatus({
   const transaction = state.status === "ready" ? state.detail.transaction : undefined;
   const trackingReady = recorded || Boolean(transaction?.sourceTxHash);
   const status = transaction?.sourceTxHash ? transaction.status : "SOURCE_SUBMITTED";
-  const view = TRANSFER_STATUS_VIEW[status];
+  const { network } = useNetwork();
+  const view =
+    transaction && status === transaction.status
+      ? statusView(transaction, network)
+      : TRANSFER_STATUS_VIEW[status];
   const completed = status === "COMPLETED";
   const message = !trackingReady
     ? "Your transaction is on-chain, but live status sync failed. Click Retry tracking to link it."
@@ -113,10 +125,10 @@ export function SubmittedTransferStatus({
           </Button>
         )}
       </Notice>
-      {completed && !dismissed && (
+      {completed && transaction && !dismissed && (
         <TransferSuccessDialog
           transfer={transfer}
-          destinationHash={transaction?.destinationTxHash ?? null}
+          transaction={transaction}
           onClose={() => setDismissed(true)}
         />
       )}

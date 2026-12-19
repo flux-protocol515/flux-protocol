@@ -24,6 +24,9 @@ export const REVERSE_STEP_ALERT_MS = 2 * 60 * 60 * 1000;
 /** An operator takes over when the USDC is still not minted on Sui after this. */
 export const SUI_MINT_TIMEOUT_MS = 24 * 60 * 60 * 1000;
 
+/** Alert when USDG waits this long in a receiver. Past its release time it only needs one transaction. */
+export const PURCHASE_ALERT_MS = 2 * 60 * 60 * 1000;
+
 export function hasElapsed(since: string, durationMs: number, now: Date = new Date()): boolean {
   return now.getTime() - new Date(since).getTime() >= durationMs;
 }

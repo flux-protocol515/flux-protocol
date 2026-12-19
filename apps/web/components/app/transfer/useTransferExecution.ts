@@ -1,10 +1,12 @@
 "use client";
 import { useCallback, useState } from "react";
 import { useDAppKit } from "@mysten/dapp-kit-react";
-import { useSendTransaction, useSwitchChain } from "wagmi";
+import { useAccount, usePublicClient, useSendTransaction, useSignTypedData, useSwitchChain } from "wagmi";
 import type { ChainId, QuoteView } from "@flux/domain";
-import { api, ApiRequestError, type QuoteInput } from "@/lib/api";
+import { api, ApiRequestError, type QuoteInput, type StockQuoteInput } from "@/lib/api";
+import type { EvmSigner } from "@/lib/evm";
 import { TRANSFER } from "@/lib/content/app";
+import { STOCKS } from "@/lib/content/stocks";
 import { isUserRejection, TransferError, UncertainSubmissionError } from "@/lib/transfer-errors";
 import { recordSource, signSource, type SourceWallets, type SubmittedTransfer } from "./sign-source";
 
@@ -53,6 +55,19 @@ async function fetchQuote(input: QuoteInput): Promise<ExecutionState> {
   }
 }
 
+async function fetchStockQuote(input: StockQuoteInput): Promise<ExecutionState> {
+  try {
+    const quote = await api.requestStockQuote(input);
+    const matches =
+      quote.sourceChain === "sui" &&
+      quote.destinationAsset.toLowerCase() === input.stock.tokenAddress &&
+      quote.inputAmount === input.amount;
+    return matches ? { step: "quoted", quote } : { step: "failed", message: TRANSFER.quoteMismatch };
+  } catch (error) {
+    return { step: "failed", message: error instanceof ApiRequestError ? error.message : STOCKS.quoteFailed };
+  }
+}
+
 async function executeQuote(wallets: SourceWallets, quote: QuoteView): Promise<ExecutionState> {
   try {
     const transfer = await signSource(wallets, quote);
@@ -63,11 +78,25 @@ async function executeQuote(wallets: SourceWallets, quote: QuoteView): Promise<E
   }
 }
 
+async function fetchStockSellQuote(input: StockQuoteInput): Promise<ExecutionState> {
+  try {
+    const quote = await api.requestStockSellQuote(input);
+    return quote.sourceAsset === input.stock.tokenAddress && quote.inputAmount === input.amount
+      ? { step: "quoted", quote }
+      : { step: "failed", message: TRANSFER.quoteMismatch };
+  } catch (error) {
+    return { step: "failed", message: quoteErrorMessage(error) };
+  }
+}
+
 /** Quote, sign and submit using Sui wallet or RainbowKit/wagmi EVM wallet. */
 export function useTransferExecution() {
   const sui = useDAppKit();
+  const { address: evmOwner } = useAccount();
+  const publicClient = usePublicClient();
   const { switchChainAsync } = useSwitchChain();
   const { sendTransactionAsync } = useSendTransaction();
+  const { signTypedDataAsync } = useSignTypedData();
   const [state, setState] = useState<ExecutionState>({ step: "idle" });
   const reset = useCallback(() => setState({ step: "idle" }), []);
   /** Form edits drop the quote, but not the warning that a transfer may already be on its way. */
@@ -76,19 +105,33 @@ export function useTransferExecution() {
     [],
   );
 
-  async function requestQuote(input: QuoteInput) {
+  async function runQuote(fetch: () => Promise<ExecutionState>) {
     setState({ step: "quoting" });
-    setState(await fetchQuote(input));
+    setState(await fetch());
   }
 
   async function sign(quote: QuoteView) {
     setState({ step: "signing", quote });
     const evm = {
+      owner: evmOwner,
       switchChain: async (chainId: number) => void (await switchChainAsync({ chainId })),
       sendTransaction: sendTransactionAsync,
+      readContract: publicClient
+        ? (params: Parameters<NonNullable<EvmSigner["readContract"]>>[0]) =>
+            publicClient.readContract(params) as Promise<string | bigint>
+        : undefined,
+      signTypedData: signTypedDataAsync,
     };
     setState(await executeQuote({ sui, evm }, quote));
   }
 
-  return { state, reset, discardQuote, requestQuote, sign };
+  return {
+    state,
+    reset,
+    discardQuote,
+    requestQuote: (input: QuoteInput) => runQuote(() => fetchQuote(input)),
+    requestStockQuote: (input: StockQuoteInput) => runQuote(() => fetchStockQuote(input)),
+    requestStockSellQuote: (input: StockQuoteInput) => runQuote(() => fetchStockSellQuote(input)),
+    sign,
+  };
 }

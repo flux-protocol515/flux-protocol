@@ -5,122 +5,22 @@ import { useAccount } from "wagmi";
 import { Button } from "@/components/ui/Button";
 import { Field, TextInput } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
-import { Notice } from "@/components/ui/Notice";
 import { Panel } from "@/components/ui/Panel";
 import { TRANSFER } from "@/lib/content/app";
 import { DEPLOYMENTS, fromBaseUnits, type ChainId, type RouteView } from "@flux/domain";
 import { cx } from "@/lib/cx";
 import { useNetwork } from "../NetworkProvider";
+import { ExecutionNotice } from "./ExecutionNotice";
 import { resolveAction, type TransferAction } from "./transfer-action";
 import { TransferEndpoint } from "./TransferEndpoint";
-import { SubmittedTransferStatus } from "./TransferStatusDialog";
+import { AmountInput, RecipientInput } from "./TransferInputs";
 import { TransferSummary } from "./TransferSummary";
-import { UncertainTransferNotice } from "./UncertainTransferNotice";
 import { useQuoteExpiry } from "./useQuoteExpiry";
 import { useSourceBalance, type SourceBalanceState } from "./useSourceBalance";
 import { useTransferExecution, type ExecutionState } from "./useTransferExecution";
 import { useTransferForm, type TransferFormState } from "./useTransferForm";
 import { useTransferRoute } from "./useTransferRoute";
 import styles from "./TransferForm.module.css";
-
-type InputProps = { value: string; error?: string; onChange: (value: string) => void };
-
-const AMOUNT_PRESETS = [
-  { label: "25%", percent: 25n },
-  { label: "50%", percent: 50n },
-  { label: "75%", percent: 75n },
-  { label: "MAX", percent: 100n },
-] as const;
-
-function presetAmount(balance: bigint, percent: bigint, decimals: number): string {
-  const part = percent === 100n ? balance : (balance * percent) / 100n;
-  return fromBaseUnits(part.toString(), decimals);
-}
-
-function AmountInput({
-  value,
-  error,
-  onChange,
-  symbol,
-  decimals,
-  connected,
-  balance,
-}: InputProps & {
-  symbol: string;
-  decimals: number;
-  connected: boolean;
-  balance: SourceBalanceState;
-}) {
-  const hasBalance = connected && balance.balance !== null && balance.balance > 0n;
-  const balanceText = !connected
-    ? "Wallet not connected"
-    : balance.loading
-      ? "Loading…"
-      : balance.formatted !== null
-        ? `${balance.formatted} ${symbol}`
-        : "—";
-
-  return (
-    <Field id="amount" label="Amount" hint={TRANSFER.amountHint} error={error}>
-      <TextInput
-        id="amount"
-        size="lg"
-        inputMode="decimal"
-        placeholder="0.00"
-        autoComplete="off"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        invalid={Boolean(error)}
-        suffix={symbol}
-      />
-      <div className={styles.balanceRow}>
-        <span className={styles.balanceText}>Balance: {balanceText}</span>
-        <div className={styles.presets} role="group" aria-label="Percentage of balance">
-          {AMOUNT_PRESETS.map((preset) => {
-            const nextValue =
-              hasBalance && balance.balance !== null
-                ? presetAmount(balance.balance, preset.percent, decimals)
-                : "";
-            const active = Boolean(nextValue && value === nextValue);
-            return (
-              <button
-                key={preset.label}
-                type="button"
-                className={cx(styles.presetBtn, active && styles.presetActive)}
-                disabled={!hasBalance}
-                onClick={() => nextValue && onChange(nextValue)}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </Field>
-  );
-}
-
-function RecipientInput({
-  value,
-  error,
-  onChange,
-  destinationChain,
-}: InputProps & { destinationChain: ChainId }) {
-  const hint = destinationChain === "sui" ? TRANSFER.suiRecipientHint : TRANSFER.recipientHint;
-  return (
-    <Field id="recipient" label="Recipient address" hint={hint} error={error}>
-      <TextInput
-        id="recipient"
-        placeholder="0x…"
-        autoComplete="off"
-        spellCheck={false}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        invalid={Boolean(error)}
-      />
-    </Field>
-  );
-}
 
 function EstimatedReceive({
   expectedOutput,
@@ -214,30 +114,6 @@ function TransferEndpoints({
       </TransferEndpoint>
     </>
   );
-}
-
-function ExecutionNotice({
-  state,
-  unavailable,
-  quoteExpired,
-}: {
-  state: ExecutionState;
-  unavailable: boolean;
-  quoteExpired: boolean;
-}) {
-  if (state.step === "submitted")
-    return <SubmittedTransferStatus key={state.transactionId} transfer={state} />;
-  if (state.step === "uncertain") return <UncertainTransferNotice {...state} />;
-  if (state.step === "failed") return <Notice tone="danger" title={state.message} live />;
-  if (state.step === "quoted" && quoteExpired)
-    return <Notice tone="warning" title={TRANSFER.quoteExpired} live />;
-  if (unavailable)
-    return (
-      <Notice tone="warning" title={TRANSFER.unavailable.title} live>
-        {TRANSFER.unavailable.body}
-      </Notice>
-    );
-  return null;
 }
 
 type Execution = ReturnType<typeof useTransferExecution>;

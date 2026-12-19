@@ -287,6 +287,46 @@ const RISKS: DocsSectionContent = {
   ],
 };
 
+const STOCKS: DocsSectionContent = {
+  id: "stocks",
+  title: "Buying stocks (RWA)",
+  blocks: [
+    {
+      kind: "text",
+      text: "On Mainnet, you can buy tokenized stocks natively on Robinhood Chain using USDC on Sui with a single Sui wallet signature. Stock tokens are delivered straight to your EVM address on Robinhood Chain.",
+    },
+    {
+      kind: "steps",
+      steps: [
+        {
+          title: "Bridge and swap to USDG",
+          description:
+            "Your USDC moves via Circle CCTP to Ethereum, swaps into USDG on Uniswap, and travels through Paxos PATH to a one-use StockReceiver contract on Robinhood Chain.",
+        },
+        {
+          title: "Buy the stock at your minimum",
+          description:
+            "The keeper deploys the StockReceiver and swaps USDG into the stock token on Uniswap, sending the shares directly to your recipient address.",
+        },
+        {
+          title: "USDG fallback if conditions change",
+          description:
+            "If the stock cannot be bought at or above your locked minimum within about an hour (or if the token is paused), the contract returns USDG to your recipient address instead.",
+        },
+      ],
+    },
+    {
+      kind: "list",
+      items: [
+        "Fees: you pay Ethereum gas (network fee), Paxos delivery (delivery fee), and Uniswap pool fees. FLUX takes no extra protocol fee.",
+        "Tokenized exposure only: stock tokens are tokenized debt/exposure, not direct equity ownership, and carry no shareholder voting rights.",
+        "Issuer controls & market hours: the issuer can pause tokens or blocklist addresses, and liquidity/spreads may widen outside US market hours.",
+        "Regional restrictions: stock purchases are blocked from restricted jurisdictions (including US, CA, GB, and CH).",
+      ],
+    },
+  ],
+};
+
 const FAQ: DocsSectionContent = {
   id: "faq",
   title: "FAQ",
@@ -331,6 +371,7 @@ export const DOCS_SECTIONS: readonly DocsSectionContent[] = [
   STATUSES,
   REFUNDS,
   CONTRACTS,
+  STOCKS,
   RISKS,
   FAQ,
 ];

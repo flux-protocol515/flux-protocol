@@ -15,7 +15,10 @@ import { applySlippage, shortfallBps } from "./pricing";
 import { createTerms, serializePayload, type CctpPathPayload } from "./terms";
 import { quoteSwap } from "./uniswap";
 
-type Amounts = { swapOutput: bigint; minOutput: bigint; deliveryFee: bigint };
+export type Amounts = { swapOutput: bigint; minOutput: bigint; deliveryFee: bigint };
+
+/** What reaches Robinhood Chain for an amount, before anyone is named as its recipient. */
+export type TransferPlan = { keeperFee: bigint; amounts: Amounts };
 
 function supports({ deployment }: CctpPathContext, request: QuoteRequest): boolean {
   if (request.sourceChain !== "sui" || request.destinationChain !== "robinhood") return false;
@@ -76,7 +79,7 @@ function toRouteQuote(
 
 async function quoteAmounts(
   ctx: CctpPathContext,
-  request: QuoteRequest,
+  request: Pick<QuoteRequest, "slippageBps">,
   swapInput: bigint,
 ): Promise<Amounts> {
   const { parentChainUsdc, parentChainUsdg, uniswap, path } = ctx.deployment;
@@ -93,18 +96,30 @@ async function quoteAmounts(
   return { swapOutput, minOutput, deliveryFee };
 }
 
-export async function quoteTransfer(ctx: CctpPathContext, request: QuoteRequest): Promise<RouteQuote[]> {
-  if (!supports(ctx, request)) return [];
+/** Null when the amount is too small or PATH cannot take it right now. */
+export async function planTransfer(
+  ctx: CctpPathContext,
+  request: Pick<QuoteRequest, "amount" | "slippageBps">,
+): Promise<TransferPlan | null> {
   const keeperFee = await quoteKeeperFee(ctx, FORWARD_GAS);
   const swapInput = BigInt(request.amount) - keeperFee;
-  if (swapInput <= 0n) return [];
+  if (swapInput <= 0n) return null;
   const amounts = await quoteAmounts(ctx, request, swapInput);
   const { swapOutput, minOutput, deliveryFee } = amounts;
-  if (minOutput <= deliveryFee || !(await pathAccepts(ctx, swapOutput))) return [];
+  if (minOutput <= deliveryFee || !(await pathAccepts(ctx, swapOutput))) return null;
+  return { keeperFee, amounts };
+}
+
+/** Fixes the recipient in the terms and asks the factory which address they lead to. */
+export async function createForwarder(
+  ctx: CctpPathContext,
+  { keeperFee, amounts }: TransferPlan,
+  to: { recipient: string; refundRecipient?: string },
+): Promise<CctpPathPayload> {
   const { feeRecipient } = ctx;
   const terms = createTerms({
-    recipient: request.recipient,
-    minOutput,
+    ...to,
+    minOutput: amounts.minOutput,
     keeperFee,
     feeRecipient,
     now: ctx.now(),
@@ -115,5 +130,13 @@ export async function quoteTransfer(ctx: CctpPathContext, request: QuoteRequest)
     functionName: "predict",
     args: [terms],
   });
-  return [toRouteQuote(ctx, request, { forwarder, terms }, amounts)];
+  return { forwarder, terms };
+}
+
+export async function quoteTransfer(ctx: CctpPathContext, request: QuoteRequest): Promise<RouteQuote[]> {
+  if (!supports(ctx, request)) return [];
+  const plan = await planTransfer(ctx, request);
+  if (!plan) return [];
+  const payload = await createForwarder(ctx, plan, { recipient: request.recipient });
+  return [toRouteQuote(ctx, request, payload, plan.amounts)];
 }

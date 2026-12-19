@@ -4,6 +4,7 @@ import { Scramble } from "@/components/ui/Scramble";
 import { HERO } from "@/lib/content/landing";
 import { APP_HOME } from "@/lib/content/navigation";
 import { CaBadge } from "./CaBadge";
+import { HeroMarkets } from "./HeroMarkets";
 import { RoutePreview } from "./RoutePreview";
 import styles from "./Hero.module.css";
 
@@ -27,6 +28,7 @@ export function Hero() {
         </div>
       </div>
       <RoutePreview />
+      <HeroMarkets />
     </header>
   );
 }

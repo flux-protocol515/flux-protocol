@@ -21,11 +21,16 @@ async function gasCost({ parentChain }: FeeContext, gas: bigint): Promise<bigint
  * expensive before the keeper acts.
  */
 export async function quoteKeeperFee(ctx: FeeContext, gas: bigint): Promise<bigint> {
+  return priceGasCost(ctx, await gasCost(ctx, gas));
+}
+
+/** Turns wei spent on any chain that uses ETH for gas into a fee in USDC base units. */
+export async function priceGasCost(ctx: FeeContext, wei: bigint): Promise<bigint> {
   const { parentChainUsdc, uniswap } = ctx.deployment;
   const cost = await quoteSwap(ctx, {
     tokenIn: uniswap.weth,
     tokenOut: parentChainUsdc,
-    amountIn: await gasCost(ctx, gas),
+    amountIn: wei,
     fee: uniswap.wethPoolFee,
   });
   return addMargin(cost, KEEPER_FEE_MARGIN_BPS);

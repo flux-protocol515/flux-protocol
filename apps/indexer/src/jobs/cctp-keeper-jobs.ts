@@ -2,12 +2,13 @@ import type { TransactionRow } from "@flux/db";
 import { CCTP_PATH_PROVIDER_ID } from "@flux/providers";
 import type { Logger } from "pino";
 import { findArrival } from "../keeper/arrival";
-import { isReverseQuote, loadPayload } from "../keeper/payload";
+import { isReverseQuote, loadPayload, loadPurchase } from "../keeper/payload";
 import { refundTransfer } from "../keeper/refund";
 import { relayTransfer } from "../keeper/relay";
 import { ARRIVAL_TIMEOUT_MS, hasElapsed } from "../keeper/timeouts";
 import { perTransactionJob } from "./per-transaction-job";
 import { forwardedHex } from "./forward-record";
+import { settlePurchase } from "./stock-purchase-step";
 import { confirmReverseMint, forwardReverse, refundReverse } from "./reverse-transfer-steps";
 import type { Job, KeeperJobDeps } from "./types";
 
@@ -47,13 +48,18 @@ async function forwardOrExpire(deps: KeeperJobDeps, row: TransactionRow, logger:
   logger.info({ forwardTxHash: result.forwardTxHash }, "transfer forwarded to Robinhood Chain");
 }
 
-async function confirmArrival(deps: KeeperJobDeps, row: TransactionRow) {
+async function confirmArrival(deps: KeeperJobDeps, row: TransactionRow, logger: Logger) {
   const arrival = await findArrival(
     deps.keeper,
     await forwardedHex(deps.events, row.id, "pathReceipt"),
     row.updated_at,
   );
   const change = { id: row.id, from: "DESTINATION_SUBMITTED" } as const;
+  const purchase = arrival.state === "arrived" ? await loadPurchase(deps.quotes, row.quote_id) : null;
+  if (arrival.state === "arrived" && purchase) {
+    await settlePurchase(deps, { row, purchase, arrivalTxHash: arrival.txHash }, logger);
+    return;
+  }
   if (arrival.state === "arrived")
     await deps.transactions.transition({
       ...change,

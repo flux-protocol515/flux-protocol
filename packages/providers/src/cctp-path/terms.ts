@@ -27,6 +27,8 @@ export type StoredCctpPathPayload = { forwarder: Address; terms: ForwarderTerms 
 
 export type TermsInput = Pick<ForwarderTerms, "minOutput" | "keeperFee" | "feeRecipient"> & {
   recipient: string;
+  /** Defaults to the recipient. A purchase differs: its recipient is a contract without a refund path. */
+  refundRecipient?: string;
   now: Date;
 };
 
@@ -34,11 +36,11 @@ export type TermsInput = Pick<ForwarderTerms, "minOutput" | "keeperFee" | "feeRe
  * The recipient's EVM address is also theirs on the parent chain, so it doubles as the
  * refund address: the user still needs only their Sui wallet to start a transfer.
  */
-export function createTerms({ recipient, now, ...amounts }: TermsInput): ForwarderTerms {
-  const address = getAddress(recipient);
+export function createTerms(input: TermsInput): ForwarderTerms {
+  const { recipient, refundRecipient = recipient, now, ...amounts } = input;
   return {
-    recipient: address,
-    refundRecipient: address,
+    recipient: getAddress(recipient),
+    refundRecipient: getAddress(refundRecipient),
     refundAfter: BigInt(Math.floor(now.getTime() / 1000) + REFUND_WINDOW_SECONDS),
     ...amounts,
     transferId: keccak256(toHex(randomUUID())),

@@ -1,0 +1,64 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.titles {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.eyebrow {
+  font-family: var(--font-primary);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.meta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.priceBox {
+  display: grid;
+  gap: 0.2rem;
+  text-align: right;
+  margin-left: auto;
+}
+.price {
+  font-family: var(--font-primary);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+.label {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.note {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+@media (max-width: 600px) {
+  .priceBox {
+    text-align: left;
+    margin-left: 0;
+  }
+}

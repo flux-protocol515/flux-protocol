@@ -1,0 +1,27 @@
+.text {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+.amount {
+  flex: none;
+  font-family: var(--font-primary);
+  font-size: var(--text-sm);
+}

@@ -11,19 +11,29 @@ import { Panel } from "@/components/ui/Panel";
 import { ACTIVITY } from "@/lib/content/app";
 import { ACTIVITY_HREF, APP_HOME } from "@/lib/content/navigation";
 import { shortAddress } from "@/lib/sui";
-import { TRANSFER_STATUS_VIEW } from "@/lib/transfer-status";
+import { isStockPurchase, statusView } from "@/lib/purchase-status";
+import { useNetwork } from "../NetworkProvider";
+import { StockLogo } from "@/components/stocks/StockLogo";
+import { useStock } from "../stocks/useStocks";
 import { useActivity } from "./useActivity";
 import styles from "./ActivityList.module.css";
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
 
 function ActivityRow({ transaction }: { transaction: TransactionView }) {
-  const view = TRANSFER_STATUS_VIEW[transaction.status];
+  const { network } = useNetwork();
+  const isPurchase = isStockPurchase(transaction, network);
+  const stock = useStock(isPurchase ? transaction.destinationAsset : null);
+  const view = statusView(transaction, network);
   return (
     <li>
       <Link className={styles.row} href={`${ACTIVITY_HREF}/${transaction.id}`}>
+        {stock && <StockLogo stock={stock} />}
         <div className={styles.main}>
-          <span className={styles.recipient}>To {shortAddress(transaction.recipient)}</span>
+          <span className={styles.recipient}>
+            {stock ? `${stock.symbol} to ` : "To "}
+            {shortAddress(transaction.recipient)}
+          </span>
           <time className={styles.time} dateTime={transaction.createdAt}>
             {dateFormat.format(new Date(transaction.createdAt))}
           </time>

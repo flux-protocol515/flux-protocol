@@ -1,0 +1,16 @@
+.change {
+  font-family: var(--font-primary);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+.change[data-tone="success"] {
+  color: var(--color-success);
+}
+.change[data-tone="danger"] {
+  color: var(--color-danger);
+}
+.period {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}

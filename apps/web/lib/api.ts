@@ -3,6 +3,7 @@ import type {
   TransactionEventView,
   QuoteView,
   RouteView,
+  StockView,
   TransactionView,
   UnsignedTransactionView,
 } from "@flux/domain";
@@ -25,6 +26,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     ...init,
     headers: { "content-type": "application/json", ...init.headers },
   });
+  return readBody<T>(response);
+}
+
+async function readBody<T>(response: Response): Promise<T> {
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const error = (body as ApiErrorBody | null)?.error;
@@ -53,7 +58,34 @@ export type CreatedTransaction = {
 
 export type TransactionDetail = { transaction: TransactionView; events: TransactionEventView[] };
 
+export type StockQuoteInput = { stock: StockView; amount: string; sender: string; recipient: string };
+
+/**
+ * Stock quotes go through our own site instead of straight to the API, because only the edge in
+ * front of the site knows the visitor's country.
+ */
+async function requestStockQuote({ stock, ...input }: StockQuoteInput): Promise<QuoteView> {
+  const response = await fetch("/api/rwa/quotes", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ assetId: stock.id, ...input }),
+  });
+  return readBody<QuoteView>(response);
+}
+
+async function requestStockSellQuote({ stock, ...input }: StockQuoteInput): Promise<QuoteView> {
+  const response = await fetch("/api/rwa/sell-quotes", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ assetId: stock.id, ...input }),
+  });
+  return readBody<QuoteView>(response);
+}
+
 export const api = {
+  listStocks: () => request<StockView[]>("/rwa/assets"),
+  requestStockQuote,
+  requestStockSellQuote,
   listRoutes: () => request<RouteView[]>("/routes"),
   requestQuotes: ({ route, amount, sender, recipient }: QuoteInput) =>
     post<QuoteView[]>("/quotes", {

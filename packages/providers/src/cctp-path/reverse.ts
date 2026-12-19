@@ -12,6 +12,7 @@ import {
 } from "viem";
 import { z } from "zod";
 import { pathMessengerAbi, reverseForwarderFactoryAbi } from "./abi";
+import { sellRouterAbi } from "../stocks/abi";
 import {
   CCTP_PATH_PROVIDER_ID,
   DEFAULT_SLIPPAGE_BPS,
@@ -66,10 +67,19 @@ const termsSchema = legacyTermsSchema.extend({ keeperFee: uint, feeRecipient: ev
 const reverseMarker = z.object({ direction: z.literal("reverse") });
 
 /** Strict, so terms with only half of the fee fields are rejected instead of read as old ones. */
+const sellMetadataSchema = z.object({
+  router: evmAddr,
+  stock: evmAddr,
+  poolFee: z.number().int().positive(),
+  stockAmount: z.string().regex(/^\d+$/),
+  minUsdgOut: z.string().regex(/^\d+$/),
+});
+
 const reversePayloadSchema = z.object({
   direction: z.literal("reverse"),
   forwarder: evmAddr,
   terms: z.union([termsSchema, legacyTermsSchema.strict()]),
+  sell: sellMetadataSchema.optional(),
 });
 
 /** Looks at the direction only, so a damaged reverse payload can never pass as a forward one. */
@@ -180,7 +190,42 @@ export async function quoteReverseTransfer(
 }
 
 export function buildReverseSourceTransaction(ctx: CctpPathContext, quote: RouteQuote): UnsignedTransaction {
-  const { forwarder } = reversePayloadSchema.parse(quote.executionPayload);
+  const { forwarder, sell } = reversePayloadSchema.parse(quote.executionPayload);
+  if (sell) {
+    const recipient = pad(forwarder, { size: 32 });
+    const data = encodeFunctionData({
+      abi: sellRouterAbi,
+      functionName: "sellAndBridge",
+      args: [
+        sell.stock,
+        sell.poolFee,
+        BigInt(sell.stockAmount),
+        BigInt(sell.minUsdgOut),
+        PATH_IDS.ethereumChainId,
+        recipient,
+      ],
+    });
+    const evmPayload = JSON.stringify({
+      chainId: ctx.deployment.robinhood.chainId,
+      to: sell.router,
+      data,
+      approval: { token: sell.stock, spender: sell.router, amount: sell.stockAmount },
+      permit: {
+        token: sell.stock,
+        spender: sell.router,
+        amount: sell.stockAmount,
+        poolFee: sell.poolFee,
+        minUsdgOut: sell.minUsdgOut,
+        destinationChainId: PATH_IDS.ethereumChainId,
+        forwarder: recipient,
+      },
+    });
+    return {
+      chain: "robinhood",
+      payload: evmPayload,
+      payloadHash: createHash("sha256").update(evmPayload).digest("hex"),
+    };
+  }
   const data = encodeFunctionData({
     abi: pathMessengerAbi,
     functionName: "sendTo",

@@ -37,6 +37,13 @@ Tests run on Sepolia and Ethereum forks with the real USDC, USDG, Uniswap and PA
 ETHEREUM_RPC_URL=https://ethereum-rpc.publicnode.com npx dotenv -e ../.env.testnet -- forge test -vv
 ```
 
+`StockReceiverFactory` is tested on a Robinhood Chain fork with the real USDG, Uniswap pools and stock tokens. No
+stock data is kept in the repository, so list the stocks to buy as `address:poolFee`, separated by commas:
+
+```bash
+ROBINHOOD_FORK_RPC_URL=<rpc> STOCK_TARGETS=<address:poolFee,...> forge test --match-contract StockReceiverFactoryTest -vv
+```
+
 ## Deploy (testnet)
 
 Use a Foundry keystore account; never put the deployer key in an env file. Create it once and fund its address

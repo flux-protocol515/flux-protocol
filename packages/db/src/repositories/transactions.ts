@@ -10,7 +10,10 @@ export type TransitionInput = {
   id: string;
   from: TransactionStatus;
   to: TransactionStatus;
-  /** Recorded on the event. sourceTxHash, destinationTxHash and errorCode are also copied to the row. */
+  /**
+   * Recorded on the event. sourceTxHash, destinationTxHash, errorCode, settledAsset and settledAmount
+   * are also copied to the row.
+   */
   payload?: Json;
 };
 

@@ -23,6 +23,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:secrets": "node scripts/check-bundle-secrets.mjs",
+    "check:stocks": "node scripts/check-no-hardcoded-stocks.mjs",
     "db:types": "supabase gen types typescript --local > packages/db/src/database.types.ts",
     "routes:sync:testnet": "dotenv -e .env.testnet -- npm run routes:sync -w @flux/api",
     "routes:sync:mainnet": "dotenv -e .env.mainnet -- npm run routes:sync -w @flux/api"

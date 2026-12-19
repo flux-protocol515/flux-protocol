@@ -1,0 +1,11 @@
+.frame {
+  height: clamp(24rem, 60vh, 34rem);
+  background: var(--color-bg);
+}
+.credit {
+  display: inline-block;
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  color: var(--color-text-muted);
+}
