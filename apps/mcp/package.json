@@ -1,0 +1,37 @@
+{
+  "name": "@flux/mcp",
+  "version": "0.1.0",
+  "description": "Model Context Protocol (MCP) server for FLUX Protocol (Sui <-> Robinhood Chain bridge & RWA stocks).",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "bin": {
+    "flux-mcp": "dist/stdio.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "dev:stdio": "tsx src/stdio.ts",
+    "dev:http": "tsx watch src/http.ts",
+    "build": "tsup",
+    "start": "node dist/stdio.js",
+    "start:http": "node dist/http.js",
+    "lint": "eslint src",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@flux/domain": "*",
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@flux/tsconfig": "*",
+    "@types/node": "^22",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "vitest": "^4.1.2"
+  }
+}
